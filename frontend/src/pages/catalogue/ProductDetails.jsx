@@ -6,6 +6,7 @@ import { getCatalogueProduct } from '../../api/catalogue'
 import Loader from '../../components/common/Loader'
 import ErrorAlert from '../../components/common/ErrorAlert'
 import StockStatusBadge from '../../components/inventory/StockStatusBadge'
+import AddToCartButton from '../../components/cart/AddToCartButton'
 
 import '../../styles/catalogue.css'
 
@@ -14,6 +15,7 @@ export default function ProductDetails() {
 
   const [product, setProduct] = useState(null)
   const [selectedImage, setSelectedImage] = useState(0)
+  const [quantity, setQuantity] = useState('1')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -25,6 +27,7 @@ export default function ProductDetails() {
       setError('')
       setProduct(null)
       setSelectedImage(0)
+      setQuantity('1')
 
       try {
         const response = await getCatalogueProduct(id)
@@ -77,6 +80,9 @@ export default function ProductDetails() {
     style: 'currency',
     currency: product.currency || 'INR',
   }).format(Number(product.price))
+
+  const outOfStock = product.availability === 'out_of_stock'
+  const validQuantity = /^[1-9]\d{0,2}$/.test(quantity)
 
   return (
     <main className="container py-4">
@@ -157,6 +163,45 @@ export default function ProductDetails() {
 
           <StockStatusBadge status={product.availability} />
 
+          <div className="my-4">
+            {!outOfStock && (
+              <div className="mb-3">
+                <label
+                  htmlFor="product-quantity"
+                  className="form-label"
+                >
+                  Quantity
+                </label>
+
+                <input
+                  id="product-quantity"
+                  type="number"
+                  min="1"
+                  max="999"
+                  step="1"
+                  value={quantity}
+                  className="form-control"
+                  style={{ maxWidth: '120px' }}
+                  onChange={event => {
+                    setQuantity(event.target.value)
+                  }}
+                />
+              </div>
+            )}
+
+            {validQuantity ? (
+              <AddToCartButton
+                product={product}
+                quantity={Number(quantity)}
+                className="btn btn-primary btn-lg"
+              />
+            ) : (
+              <p className="text-danger">
+                Enter a quantity between 1 and 999.
+              </p>
+            )}
+          </div>
+
           <hr />
 
           <h2 className="h5">Product Description</h2>
@@ -178,18 +223,14 @@ export default function ProductDetails() {
             View More From This Vendor
           </Link>
 
-          <div className="alert alert-light border mt-4">
-            {product.availability === 'out_of_stock'
-              ? 'This product is currently unavailable.'
-              : 'Online purchasing will be available when checkout is launched.'}
+          <div className="mt-4">
+            <Link
+              to="/products"
+              className="btn btn-outline-secondary"
+            >
+              Continue Shopping
+            </Link>
           </div>
-
-          <Link
-            to="/products"
-            className="btn btn-primary"
-          >
-            Continue Shopping
-          </Link>
         </div>
       </div>
     </main>

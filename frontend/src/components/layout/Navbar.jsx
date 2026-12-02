@@ -1,4 +1,5 @@
 import { useState } from 'react'
+
 import {
   Link,
   NavLink,
@@ -7,7 +8,9 @@ import {
 
 import useAuth from '../../hooks/useAuth'
 import { getDashboardRoute } from '../../utils/constants'
+
 import ErrorAlert from '../common/ErrorAlert'
+import CartLink from '../cart/CartLink'
 
 export default function Navbar() {
   const { user, loading, logout } = useAuth()
@@ -17,6 +20,10 @@ export default function Navbar() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
+  function closeMenu() {
+    setExpanded(false)
+  }
+
   async function handleLogout() {
     setSubmitting(true)
     setError('')
@@ -24,7 +31,7 @@ export default function Navbar() {
     try {
       await logout()
 
-      setExpanded(false)
+      closeMenu()
       navigate('/login', { replace: true })
     } catch (error) {
       setError(error.message)
@@ -33,8 +40,19 @@ export default function Navbar() {
     }
   }
 
-  function closeMenu() {
-    setExpanded(false)
+  function navigationLink(path, label) {
+    return (
+      <li className="nav-item">
+        <NavLink
+          className="nav-link"
+          to={path}
+          end={path === '/'}
+          onClick={closeMenu}
+        >
+          {label}
+        </NavLink>
+      </li>
+    )
   }
 
   return (
@@ -62,140 +80,76 @@ export default function Navbar() {
 
           <div
             id="main-navigation"
-            className={`collapse navbar-collapse ${expanded ? 'show' : ''}`}
+            className={`collapse navbar-collapse ${
+              expanded ? 'show' : ''
+            }`}
           >
             <ul className="navbar-nav me-auto">
+              {navigationLink('/', 'Home')}
+              {navigationLink('/products', 'Shop')}
 
-              {/* Public Navigation */}
-              <li className="nav-item">
-                <NavLink
-                  className="nav-link"
-                  to="/"
-                  end
-                  onClick={closeMenu}
-                >
-                  Home
-                </NavLink>
-              </li>
-
-              <li className="nav-item">
-                <NavLink
-                  className="nav-link"
-                  to="/products"
-                  onClick={closeMenu}
-                >
-                  Shop
-                </NavLink>
-              </li>
-
-              {/* Customer Navigation */}
               {user?.role === 'customer' && (
-                <li className="nav-item">
-                  <NavLink
-                    className="nav-link"
-                    to="/customer/become-vendor"
-                    onClick={closeMenu}
-                  >
-                    Become a Vendor
-                  </NavLink>
-                </li>
+                <>
+                  {navigationLink(
+                    '/customer/become-vendor',
+                    'Become a Vendor',
+                  )}
+
+                  <li className="nav-item">
+                    <CartLink onClick={closeMenu} />
+                  </li>
+                </>
               )}
 
-              {/* Vendor Navigation */}
               {user?.role === 'vendor' && (
                 <>
-                  <li className="nav-item">
-                    <NavLink
-                      className="nav-link"
-                      to="/vendor/profile"
-                      onClick={closeMenu}
-                    >
-                      Business Profile
-                    </NavLink>
-                  </li>
+                  {navigationLink(
+                    '/vendor/profile',
+                    'Business Profile',
+                  )}
 
-                  <li className="nav-item">
-                    <NavLink
-                      className="nav-link"
-                      to="/vendor/products"
-                      onClick={closeMenu}
-                    >
-                      Products
-                    </NavLink>
-                  </li>
+                  {navigationLink(
+                    '/vendor/products',
+                    'Products',
+                  )}
 
-                  <li className="nav-item">
-                    <NavLink
-                      className="nav-link"
-                      to="/vendor/inventory"
-                      onClick={closeMenu}
-                    >
-                      Inventory
-                    </NavLink>
-                  </li>
+                  {navigationLink(
+                    '/vendor/inventory',
+                    'Inventory',
+                  )}
                 </>
               )}
 
-              {/* Admin Navigation */}
               {user?.role === 'admin' && (
                 <>
-                  <li className="nav-item">
-                    <NavLink
-                      className="nav-link"
-                      to="/admin/vendor-applications"
-                      onClick={closeMenu}
-                    >
-                      Vendor Applications
-                    </NavLink>
-                  </li>
+                  {navigationLink(
+                    '/admin/vendor-applications',
+                    'Vendor Applications',
+                  )}
 
-                  <li className="nav-item">
-                    <NavLink
-                      className="nav-link"
-                      to="/admin/categories"
-                      onClick={closeMenu}
-                    >
-                      Categories
-                    </NavLink>
-                  </li>
+                  {navigationLink(
+                    '/admin/categories',
+                    'Categories',
+                  )}
 
-                  <li className="nav-item">
-                    <NavLink
-                      className="nav-link"
-                      to="/admin/products"
-                      onClick={closeMenu}
-                    >
-                      Products
-                    </NavLink>
-                  </li>
+                  {navigationLink(
+                    '/admin/products',
+                    'Products',
+                  )}
 
-                  <li className="nav-item">
-                    <NavLink
-                      className="nav-link"
-                      to="/admin/inventory"
-                      onClick={closeMenu}
-                    >
-                      Inventory
-                    </NavLink>
-                  </li>
+                  {navigationLink(
+                    '/admin/inventory',
+                    'Inventory',
+                  )}
                 </>
               )}
 
-              {/* Dashboard Navigation */}
-              {user && (
-                <li className="nav-item">
-                  <NavLink
-                    className="nav-link"
-                    to={getDashboardRoute(user.role)}
-                    onClick={closeMenu}
-                  >
-                    Dashboard
-                  </NavLink>
-                </li>
+              {user && navigationLink(
+                getDashboardRoute(user.role),
+                'Dashboard',
               )}
             </ul>
 
-            {/* Authentication Actions */}
             {!loading && (
               <div className="d-flex flex-wrap align-items-center gap-3">
                 {user ? (

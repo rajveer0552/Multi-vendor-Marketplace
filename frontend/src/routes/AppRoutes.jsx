@@ -16,6 +16,7 @@ import CatalogueProductDetails from '../pages/catalogue/ProductDetails'
 
 import CustomerDashboard from '../pages/customer/Dashboard'
 import BecomeVendor from '../pages/customer/BecomeVendor'
+import Cart from '../pages/customer/Cart'
 
 import VendorDashboard from '../pages/vendor/Dashboard'
 import BusinessProfile from '../pages/vendor/BusinessProfile'
@@ -36,6 +37,7 @@ import AdminInventoryDetails from '../pages/admin/InventoryDetails'
 import Forbidden from '../pages/Forbidden'
 import NotFound from '../pages/NotFound'
 
+import CartProvider from '../context/CartProvider'
 import useAuth from '../hooks/useAuth'
 
 import {
@@ -56,140 +58,147 @@ function DashboardRedirect() {
 
 export default function AppRoutes() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
+    <CartProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          {/* Public Routes */}
 
-        {/* Public Routes */}
-        <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forbidden" element={<Forbidden />} />
 
-        <Route path="/login" element={<Login />} />
-
-        <Route path="/register" element={<Register />} />
-
-        <Route path="/forbidden" element={<Forbidden />} />
-
-        <Route
-          path="/products"
-          element={<CatalogueProducts />}
-        />
-
-        <Route
-          path="/products/:id"
-          element={<CatalogueProductDetails />}
-        />
-
-        {/* Authenticated Routes */}
-        <Route element={<ProtectedRoute />}>
           <Route
-            path="/dashboard"
-            element={<DashboardRedirect />}
+            path="/products"
+            element={<CatalogueProducts />}
           />
+
+          <Route
+            path="/products/:id"
+            element={<CatalogueProductDetails />}
+          />
+
+          {/* Authenticated Routes */}
+
+          <Route element={<ProtectedRoute />}>
+            <Route
+              path="/dashboard"
+              element={<DashboardRedirect />}
+            />
+          </Route>
+
+          {/* Customer Routes */}
+
+          <Route
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.CUSTOMER]} />
+            }
+          >
+            <Route
+              path="/customer/dashboard"
+              element={<CustomerDashboard />}
+            />
+
+            <Route
+              path="/customer/become-vendor"
+              element={<BecomeVendor />}
+            />
+
+            <Route
+              path="/customer/cart"
+              element={<Cart />}
+            />
+          </Route>
+
+          {/* Vendor Routes */}
+
+          <Route
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.VENDOR]} />
+            }
+          >
+            <Route
+              path="/vendor/dashboard"
+              element={<VendorDashboard />}
+            />
+
+            <Route
+              path="/vendor/profile"
+              element={<BusinessProfile />}
+            />
+
+            <Route
+              path="/vendor/products"
+              element={<VendorProducts />}
+            />
+
+            <Route
+              path="/vendor/products/new"
+              element={<NewProduct />}
+            />
+
+            <Route
+              path="/vendor/products/:id/edit"
+              element={<EditProduct />}
+            />
+
+            <Route
+              path="/vendor/inventory"
+              element={<VendorInventory />}
+            />
+
+            <Route
+              path="/vendor/inventory/:id"
+              element={<VendorInventoryDetails />}
+            />
+          </Route>
+
+          {/* Admin Routes */}
+
+          <Route
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.ADMIN]} />
+            }
+          >
+            <Route
+              path="/admin/dashboard"
+              element={<AdminDashboard />}
+            />
+
+            <Route
+              path="/admin/vendor-applications"
+              element={<VendorApplications />}
+            />
+
+            <Route
+              path="/admin/vendor-applications/:id"
+              element={<VendorApplicationDetails />}
+            />
+
+            <Route
+              path="/admin/categories"
+              element={<AdminCategories />}
+            />
+
+            <Route
+              path="/admin/products"
+              element={<AdminProducts />}
+            />
+
+            <Route
+              path="/admin/inventory"
+              element={<AdminInventory />}
+            />
+
+            <Route
+              path="/admin/inventory/:id"
+              element={<AdminInventoryDetails />}
+            />
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
         </Route>
-
-        {/* Customer Routes */}
-        <Route
-          element={
-            <ProtectedRoute allowedRoles={[ROLES.CUSTOMER]} />
-          }
-        >
-          <Route
-            path="/customer/dashboard"
-            element={<CustomerDashboard />}
-          />
-
-          <Route
-            path="/customer/become-vendor"
-            element={<BecomeVendor />}
-          />
-        </Route>
-
-        {/* Vendor Routes */}
-        <Route
-          element={
-            <ProtectedRoute allowedRoles={[ROLES.VENDOR]} />
-          }
-        >
-          <Route
-            path="/vendor/dashboard"
-            element={<VendorDashboard />}
-          />
-
-          <Route
-            path="/vendor/profile"
-            element={<BusinessProfile />}
-          />
-
-          <Route
-            path="/vendor/products"
-            element={<VendorProducts />}
-          />
-
-          <Route
-            path="/vendor/products/new"
-            element={<NewProduct />}
-          />
-
-          <Route
-            path="/vendor/products/:id/edit"
-            element={<EditProduct />}
-          />
-
-          <Route
-            path="/vendor/inventory"
-            element={<VendorInventory />}
-          />
-
-          <Route
-            path="/vendor/inventory/:id"
-            element={<VendorInventoryDetails />}
-          />
-        </Route>
-
-        {/* Admin Routes */}
-        <Route
-          element={
-            <ProtectedRoute allowedRoles={[ROLES.ADMIN]} />
-          }
-        >
-          <Route
-            path="/admin/dashboard"
-            element={<AdminDashboard />}
-          />
-
-          <Route
-            path="/admin/vendor-applications"
-            element={<VendorApplications />}
-          />
-
-          <Route
-            path="/admin/vendor-applications/:id"
-            element={<VendorApplicationDetails />}
-          />
-
-          <Route
-            path="/admin/categories"
-            element={<AdminCategories />}
-          />
-
-          <Route
-            path="/admin/products"
-            element={<AdminProducts />}
-          />
-
-          <Route
-            path="/admin/inventory"
-            element={<AdminInventory />}
-          />
-
-          <Route
-            path="/admin/inventory/:id"
-            element={<AdminInventoryDetails />}
-          />
-        </Route>
-
-        {/* Not Found Route */}
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+      </Routes>
+    </CartProvider>
   )
 }
