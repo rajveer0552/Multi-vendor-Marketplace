@@ -3,6 +3,13 @@ import { getCustomerDashboard } from '../../api/dashboard'
 
 const features = [
   {
+    title: 'Become a Vendor',
+    description:
+      'Register your business and apply to start selling.',
+    path: '/customer/become-vendor',
+    action: 'View Application',
+  },
+  {
     title: 'Browse Products',
     description: 'Explore products from multiple vendors.',
   },

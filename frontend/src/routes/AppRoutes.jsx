@@ -15,6 +15,11 @@ import CustomerDashboard from '../pages/customer/Dashboard'
 import VendorDashboard from '../pages/vendor/Dashboard'
 import AdminDashboard from '../pages/admin/Dashboard'
 
+import BecomeVendor from '../pages/customer/BecomeVendor'
+import BusinessProfile from '../pages/vendor/BusinessProfile'
+import VendorApplications from '../pages/admin/VendorApplications'
+import VendorApplicationDetails from '../pages/admin/VendorApplicationDetails'
+
 import Forbidden from '../pages/Forbidden'
 import NotFound from '../pages/NotFound'
 
@@ -69,6 +74,11 @@ export default function AppRoutes() {
             path="/customer/dashboard"
             element={<CustomerDashboard />}
           />
+
+          <Route
+            path="/customer/become-vendor"
+            element={<BecomeVendor />}
+          />
         </Route>
 
         <Route
@@ -82,6 +92,11 @@ export default function AppRoutes() {
             path="/vendor/dashboard"
             element={<VendorDashboard />}
           />
+
+          <Route
+            path="/vendor/profile"
+            element={<BusinessProfile />}
+          />
         </Route>
 
         <Route
@@ -94,6 +109,16 @@ export default function AppRoutes() {
           <Route
             path="/admin/dashboard"
             element={<AdminDashboard />}
+          />
+
+          <Route
+            path="/admin/vendor-applications"
+            element={<VendorApplications />}
+          />
+
+          <Route
+            path="/admin/vendor-applications/:id"
+            element={<VendorApplicationDetails />}
           />
         </Route>
 

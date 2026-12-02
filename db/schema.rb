@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_27_093935) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_27_122214) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -31,4 +31,31 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_27_093935) do
     t.check_constraint "role = ANY (ARRAY[0, 1, 2])", name: "users_role_check"
   end
 
+  create_table "vendor_profiles", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "business_name", null: false
+    t.string "store_name", null: false
+    t.text "description", null: false
+    t.string "business_email", null: false
+    t.string "phone_number", null: false
+    t.string "address", null: false
+    t.string "city", null: false
+    t.string "state", null: false
+    t.string "country", null: false
+    t.string "postal_code", null: false
+    t.integer "status", default: 0, null: false
+    t.text "rejection_reason"
+    t.datetime "reviewed_at"
+    t.bigint "reviewed_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((store_name)::text)", name: "index_vendor_profiles_on_lower_store_name", unique: true
+    t.index ["reviewed_by_id"], name: "index_vendor_profiles_on_reviewed_by_id"
+    t.index ["status"], name: "index_vendor_profiles_on_status"
+    t.index ["user_id"], name: "index_vendor_profiles_on_user_id", unique: true
+    t.check_constraint "status = ANY (ARRAY[0, 1, 2])", name: "vendor_profiles_status_check"
+  end
+
+  add_foreign_key "vendor_profiles", "users"
+  add_foreign_key "vendor_profiles", "users", column: "reviewed_by_id"
 end

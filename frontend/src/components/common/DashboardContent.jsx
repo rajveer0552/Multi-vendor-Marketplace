@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import useAuth from '../../hooks/useAuth'
 import Loader from './Loader'
@@ -129,9 +130,18 @@ export default function DashboardContent({
                   {feature.description}
                 </p>
 
-                <span className="badge text-bg-secondary">
-                  Coming soon
-                </span>
+                {feature.path ? (
+                  <Link
+                    to={feature.path}
+                    className="btn btn-outline-primary btn-sm"
+                  >
+                    {feature.action || 'Open'}
+                  </Link>
+                ) : (
+                  <span className="badge text-bg-secondary">
+                    Coming soon
+                  </span>
+                )}
               </div>
             </div>
           </div>

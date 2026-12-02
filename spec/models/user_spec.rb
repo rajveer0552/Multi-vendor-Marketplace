@@ -12,6 +12,31 @@ RSpec.describe User do
     it { is_expected.to validate_length_of(:last_name).is_at_most(50) }
   end
 
+  describe "vendor associations" do
+    it { is_expected.to have_one(:vendor_profile) }
+    it { is_expected.to have_many(:reviewed_vendor_profiles) }
+  end
+
+  describe "#approved_vendor?" do
+    it "returns false for customers" do
+      user = build(:user)
+
+      expect(user.approved_vendor?).to be(false)
+    end
+
+    it "returns false for vendors without a business profile" do
+      user = create(:user, :vendor)
+
+      expect(user.approved_vendor?).to be(false)
+    end
+
+    it "returns true for approved vendors" do
+      profile = create(:vendor_profile, :approved)
+
+      expect(profile.user.approved_vendor?).to be(true)
+    end
+  end
+
   describe "roles" do
     it "assigns customer as the default role" do
       expect(described_class.new.role).to eq("customer")

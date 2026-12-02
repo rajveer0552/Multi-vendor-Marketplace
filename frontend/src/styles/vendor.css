@@ -1,0 +1,56 @@
+.vendor-page {
+  max-width: 1000px;
+}
+
+.vendor-page .form-label {
+  font-weight: 600;
+}
+
+.vendor-page textarea {
+  resize: vertical;
+}
+
+.vendor-description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.vendor-page .card {
+  border: 1px solid #e2e8f0;
+}
+
+.vendor-page .alert {
+  border-radius: 10px;
+}
+
+.table thead th {
+  background-color: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 15px;
+}
+
+.table tbody td {
+  padding: 15px;
+}
+
+.table tbody tr {
+  vertical-align: middle;
+}
+
+@media (max-width: 576px) {
+  .vendor-page .card-body {
+    padding: 20px !important;
+  }
+
+  .vendor-page .btn {
+    white-space: normal;
+  }
+
+  .table tbody td,
+  .table thead th {
+    padding: 10px;
+  }
+}

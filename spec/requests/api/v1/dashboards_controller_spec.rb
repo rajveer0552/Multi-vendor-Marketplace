@@ -8,7 +8,7 @@ RSpec.describe Api::V1::DashboardsController, type: :request do
   let(:vendor_path) { "/api/v1/dashboard/vendor" }
   let(:admin_path) { "/api/v1/dashboard/admin" }
 
-  shared_context "authenticated user" do
+  shared_context "when authenticated as a user" do
     before do
       post login_path, params: {
         user: {
@@ -22,7 +22,7 @@ RSpec.describe Api::V1::DashboardsController, type: :request do
   context "when authenticated as a customer" do
     let(:user) { create(:user) }
 
-    include_context "authenticated user"
+    include_context "when authenticated as a user"
 
     it "allows access to the customer dashboard" do
       get customer_path, as: :json
@@ -47,7 +47,7 @@ RSpec.describe Api::V1::DashboardsController, type: :request do
   context "when authenticated as a vendor" do
     let(:user) { create(:user, :vendor) }
 
-    include_context "authenticated user"
+    include_context "when authenticated as a user"
 
     it "denies access to the customer dashboard" do
       get customer_path, as: :json
@@ -72,7 +72,7 @@ RSpec.describe Api::V1::DashboardsController, type: :request do
   context "when authenticated as an admin" do
     let(:user) { create(:user, :admin) }
 
-    include_context "authenticated user"
+    include_context "when authenticated as a user"
 
     it "denies access to the customer dashboard" do
       get customer_path, as: :json
@@ -117,7 +117,7 @@ RSpec.describe Api::V1::DashboardsController, type: :request do
   context "when verifying response security" do
     let(:user) { create(:user) }
 
-    include_context "authenticated user"
+    include_context "when authenticated as a user"
 
     it "returns a forbidden error message" do
       get admin_path, as: :json

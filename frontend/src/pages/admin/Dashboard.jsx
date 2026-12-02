@@ -3,12 +3,14 @@ import { getAdminDashboard } from '../../api/dashboard'
 
 const features = [
   {
-    title: 'Manage Users',
-    description: 'Manage marketplace user accounts.',
-  },
-  {
     title: 'Vendor Approvals',
     description: 'Review and approve vendor applications.',
+    path: '/admin/vendor-applications',
+    action: 'Manage Applications',
+  },
+  {
+    title: 'Manage Users',
+    description: 'Manage marketplace user accounts.',
   },
   {
     title: 'Product Management',
