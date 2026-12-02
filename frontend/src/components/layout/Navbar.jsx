@@ -106,6 +106,16 @@ export default function Navbar() {
                       Products
                     </NavLink>
                   </li>
+
+                  <li className="nav-item">
+                    <NavLink
+                      className="nav-link"
+                      to="/vendor/inventory"
+                      onClick={closeMenu}
+                    >
+                      Inventory
+                    </NavLink>
+                  </li>
                 </>
               )}
 
@@ -139,6 +149,16 @@ export default function Navbar() {
                       onClick={closeMenu}
                     >
                       Products
+                    </NavLink>
+                  </li>
+
+                  <li className="nav-item">
+                    <NavLink
+                      className="nav-link"
+                      to="/admin/inventory"
+                      onClick={closeMenu}
+                    >
+                      Inventory
                     </NavLink>
                   </li>
                 </>

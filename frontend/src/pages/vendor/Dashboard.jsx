@@ -17,6 +17,8 @@ const features = [
   {
     title: 'Inventory',
     description: 'Monitor stock and product availability.',
+    path: '/vendor/inventory',
+    action: 'Manage Inventory',
   },
   {
     title: 'Vendor Orders',

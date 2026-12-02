@@ -1,0 +1,40 @@
+.inventory-table th,
+.inventory-table td {
+  vertical-align: middle;
+}
+
+.inventory-table th {
+  white-space: nowrap;
+}
+
+.inventory-table .badge {
+  white-space: nowrap;
+}
+
+.inventory-stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.inventory-movement-reason {
+  min-width: 180px;
+  max-width: 350px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .inventory-stat-value {
+    font-size: 1.5rem;
+  }
+
+  .inventory-table {
+    font-size: 0.875rem;
+  }
+
+  .inventory-movement-reason {
+    min-width: 150px;
+  }
+}

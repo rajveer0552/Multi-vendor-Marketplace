@@ -21,11 +21,15 @@ import BusinessProfile from '../pages/vendor/BusinessProfile'
 import VendorProducts from '../pages/vendor/Products'
 import NewProduct from '../pages/vendor/NewProduct'
 import EditProduct from '../pages/vendor/EditProduct'
+import VendorInventory from '../pages/vendor/Inventory'
+import VendorInventoryDetails from '../pages/vendor/InventoryDetails'
 
 import VendorApplications from '../pages/admin/VendorApplications'
 import VendorApplicationDetails from '../pages/admin/VendorApplicationDetails'
 import AdminCategories from '../pages/admin/Categories'
 import AdminProducts from '../pages/admin/Products'
+import AdminInventory from '../pages/admin/Inventory'
+import AdminInventoryDetails from '../pages/admin/InventoryDetails'
 
 import Forbidden from '../pages/Forbidden'
 import NotFound from '../pages/NotFound'
@@ -54,20 +58,11 @@ export default function AppRoutes() {
       <Route element={<Layout />}>
 
         {/* Public Routes */}
-        <Route
-          path="/"
-          element={<Home />}
-        />
+        <Route path="/" element={<Home />} />
 
-        <Route
-          path="/login"
-          element={<Login />}
-        />
+        <Route path="/login" element={<Login />} />
 
-        <Route
-          path="/register"
-          element={<Register />}
-        />
+        <Route path="/register" element={<Register />} />
 
         <Route
           path="/forbidden"
@@ -133,6 +128,16 @@ export default function AppRoutes() {
             path="/vendor/products/:id/edit"
             element={<EditProduct />}
           />
+
+          <Route
+            path="/vendor/inventory"
+            element={<VendorInventory />}
+          />
+
+          <Route
+            path="/vendor/inventory/:id"
+            element={<VendorInventoryDetails />}
+          />
         </Route>
 
         {/* Admin Routes */}
@@ -166,6 +171,16 @@ export default function AppRoutes() {
           <Route
             path="/admin/products"
             element={<AdminProducts />}
+          />
+
+          <Route
+            path="/admin/inventory"
+            element={<AdminInventory />}
+          />
+
+          <Route
+            path="/admin/inventory/:id"
+            element={<AdminInventoryDetails />}
           />
         </Route>
 

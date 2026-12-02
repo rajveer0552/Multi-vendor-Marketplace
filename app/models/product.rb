@@ -13,13 +13,18 @@ class Product < ApplicationRecord
   belongs_to :vendor_profile
   belongs_to :category
 
+  has_one :inventory,
+          dependent: :restrict_with_error
+
   has_many_attached :images
 
-  enum :status, {
-    draft: 0,
-    active: 1,
-    inactive: 2
-  }, validate: true
+  enum :status,
+       {
+         draft: 0,
+         active: 1,
+         inactive: 2
+       },
+       validate: true
 
   normalizes :name, with: ->(name) { name.strip }
   normalizes :sku, with: ->(sku) { sku.strip.upcase }
@@ -45,11 +50,14 @@ class Product < ApplicationRecord
               less_than_or_equal_to: 9_999_999_999.99
             }
 
-  validates :currency, inclusion: { in: %w[INR] }
+  validates :currency,
+            inclusion: { in: %w[INR] }
 
   validate :approved_vendor
   validate :active_category, if: :active?
   validate :validate_images
+
+  after_create :create_inventory!
 
   private
 
@@ -66,11 +74,14 @@ class Product < ApplicationRecord
   end
 
   def validate_images
-    errors.add(:images, "cannot exceed #{MAX_IMAGES} images") if images.size > MAX_IMAGES
-
-    images.each do |image|
-      validate_image(image)
+    if images.size > MAX_IMAGES
+      errors.add(
+        :images,
+        "cannot exceed #{MAX_IMAGES} images"
+      )
     end
+
+    images.each { |image| validate_image(image) }
   end
 
   def validate_image(image)
@@ -78,6 +89,9 @@ class Product < ApplicationRecord
 
     return if image.byte_size <= MAX_IMAGE_SIZE
 
-    errors.add(:images, "must be smaller than or equal to 5 MB")
+    errors.add(
+      :images,
+      "must be smaller than or equal to 5 MB"
+    )
   end
 end

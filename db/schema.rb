@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_02_073822) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_084801) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -50,6 +50,39 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_073822) do
     t.datetime "updated_at", null: false
     t.index "lower((name)::text)", name: "index_categories_on_lower_name", unique: true
     t.index ["active"], name: "index_categories_on_active"
+  end
+
+  create_table "inventories", force: :cascade do |t|
+    t.bigint "product_id", null: false
+    t.integer "quantity", default: 0, null: false
+    t.integer "reserved_quantity", default: 0, null: false
+    t.integer "low_stock_threshold", default: 10, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id"], name: "index_inventories_on_product_id", unique: true
+    t.check_constraint "low_stock_threshold >= 0", name: "inventories_threshold_non_negative"
+    t.check_constraint "quantity >= 0", name: "inventories_quantity_non_negative"
+    t.check_constraint "reserved_quantity <= quantity", name: "inventories_reserved_within_quantity"
+    t.check_constraint "reserved_quantity >= 0", name: "inventories_reserved_non_negative"
+  end
+
+  create_table "inventory_movements", force: :cascade do |t|
+    t.bigint "inventory_id", null: false
+    t.bigint "performed_by_id", null: false
+    t.integer "movement_type", null: false
+    t.integer "quantity", null: false
+    t.integer "quantity_before", null: false
+    t.integer "quantity_after", null: false
+    t.string "reason", limit: 500, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["inventory_id", "created_at"], name: "index_inventory_movements_on_inventory_id_and_created_at"
+    t.index ["inventory_id"], name: "index_inventory_movements_on_inventory_id"
+    t.index ["performed_by_id"], name: "index_inventory_movements_on_performed_by_id"
+    t.check_constraint "movement_type = 0 AND quantity_after = (quantity_before + quantity) OR movement_type = 1 AND quantity_after = (quantity_before - quantity)", name: "inventory_movements_consistent_quantity"
+    t.check_constraint "movement_type = ANY (ARRAY[0, 1])", name: "inventory_movements_valid_type"
+    t.check_constraint "quantity > 0", name: "inventory_movements_positive_quantity"
+    t.check_constraint "quantity_before >= 0 AND quantity_after >= 0", name: "inventory_movements_non_negative_stock"
   end
 
   create_table "products", force: :cascade do |t|
@@ -118,6 +151,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_073822) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "inventories", "products"
+  add_foreign_key "inventory_movements", "inventories"
+  add_foreign_key "inventory_movements", "users", column: "performed_by_id"
   add_foreign_key "products", "categories"
   add_foreign_key "products", "vendor_profiles"
   add_foreign_key "vendor_profiles", "users"
