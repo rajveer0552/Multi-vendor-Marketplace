@@ -1,97 +1,194 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import useAuth from '../hooks/useAuth'
-import { getDashboardRoute } from '../utils/constants'
 
-const features = [
-  {
-    title: 'Multiple Vendors',
-    description:
-      'Discover products from different sellers in one marketplace.',
-  },
-  {
-    title: 'Secure Shopping',
-    description:
-      'Shop with protected accounts and secure transactions.',
-  },
-  {
-    title: 'Easy Order Management',
-    description:
-      'Manage your purchases and orders from one dashboard.',
-  },
-]
+import {
+  getCatalogueProducts,
+  getCatalogueCategories,
+} from '../api/catalogue'
+
+import ProductCard from '../components/catalogue/ProductCard'
+import Loader from '../components/common/Loader'
+import ErrorAlert from '../components/common/ErrorAlert'
+
+import useAuth from '../hooks/useAuth'
+
+import '../styles/catalogue.css'
 
 export default function Home() {
-  const { user, loading } = useAuth()
+  const { user } = useAuth()
+
+  const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    async function loadHome() {
+      try {
+        const [productResponse, categoryResponse] = await Promise.all([
+          getCatalogueProducts({ sort: 'newest' }),
+          getCatalogueCategories(),
+        ])
+
+        if (active) {
+          setProducts(productResponse.products.slice(0, 8))
+          setCategories(categoryResponse.categories)
+        }
+      } catch (error) {
+        if (active) {
+          setError(error.message)
+        }
+      } finally {
+        if (active) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadHome()
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   return (
-    <>
-      <section className="marketplace-hero">
-        <div className="container py-5 text-center">
-          <h1 className="display-4 fw-bold">
-            Multi-Vendor Marketplace
-          </h1>
+    <main className="container py-4">
+      <section className="catalogue-hero text-center mb-5">
+        <p className="text-primary fw-semibold">
+          YOUR MULTI-VENDOR MARKETPLACE
+        </p>
 
-          <p className="lead mx-auto hero-description">
-            Discover, shop and sell products through
-            a single marketplace platform.
-          </p>
+        <h1 className="display-5 fw-bold">
+          Discover Great Products From Trusted Vendors
+        </h1>
 
-          {!loading && (
-            <div className="d-flex flex-wrap justify-content-center gap-3 mt-4">
-              {user ? (
-                <Link
-                  to={getDashboardRoute(user.role)}
-                  className="btn btn-light btn-lg"
-                >
-                  Go to Dashboard
-                </Link>
-              ) : (
-                <>
-                  <Link
-                    to="/register"
-                    className="btn btn-light btn-lg"
-                  >
-                    Get Started
-                  </Link>
+        <p className="lead text-muted mt-3">
+          Explore a wide range of products from independent sellers.
+        </p>
 
-                  <Link
-                    to="/login"
-                    className="btn btn-outline-light btn-lg"
-                  >
-                    Login
-                  </Link>
-                </>
-              )}
-            </div>
+        <div className="d-flex justify-content-center flex-wrap gap-3 mt-4">
+          <Link
+            to="/products"
+            className="btn btn-primary btn-lg"
+          >
+            Explore Products
+          </Link>
+
+          {!user && (
+            <Link
+              to="/register"
+              className="btn btn-outline-primary btn-lg"
+            >
+              Create Account
+            </Link>
+          )}
+
+          {user?.role === 'customer' && (
+            <Link
+              to="/customer/become-vendor"
+              className="btn btn-outline-primary btn-lg"
+            >
+              Become a Vendor
+            </Link>
           )}
         </div>
       </section>
 
-      <section className="container py-5">
-        <h2 className="text-center fw-bold mb-4">
-          Our Marketplace
-        </h2>
+      {error && (
+        <ErrorAlert message={error} />
+      )}
 
-        <div className="row g-4">
-          {features.map((feature) => (
-            <div className="col-md-4" key={feature.title}>
-              <div className="card feature-card h-100">
-                <div className="card-body p-4">
-                  <h4>{feature.title}</h4>
+      {loading ? (
+        <Loader />
+      ) : (
+        <>
+          {categories.length > 0 && (
+            <section className="mb-5">
+              <h2 className="h3 mb-4">Shop by Category</h2>
 
-                  <p className="text-muted mb-0">
-                    {feature.description}
-                  </p>
-                </div>
+              <div className="row g-3">
+                {categories.map(category => (
+                  <div
+                    key={category.id}
+                    className="col-6 col-md-4 col-lg-3"
+                  >
+                    <Link
+                      to={`/products?category_id=${category.id}`}
+                      className="catalogue-category-link h-100"
+                    >
+                      <h3 className="h6 mb-0">
+                        {category.name}
+                      </h3>
+                    </Link>
+                  </div>
+                ))}
               </div>
-            </div>
-          ))}
-        </div>
+            </section>
+          )}
 
-        <p className="text-center text-muted mt-4">
-          Marketplace features are currently under development.
+          <section className="mb-5">
+            <div className="d-flex flex-wrap align-items-center justify-content-between mb-4">
+              <h2 className="h3 mb-0">Latest Products</h2>
+
+              <Link to="/products" className="btn btn-outline-primary">
+                View All Products
+              </Link>
+            </div>
+
+            {products.length === 0 ? (
+              <p className="text-muted">
+                New products will appear here soon.
+              </p>
+            ) : (
+              <div className="row g-3">
+                {products.map(product => (
+                  <div
+                    key={product.id}
+                    className="col-sm-6 col-lg-3"
+                  >
+                    <ProductCard product={product} />
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+
+      <section className="bg-light rounded p-4 p-md-5 text-center">
+        <h2 className="h3">Grow Your Business With Us</h2>
+
+        <p className="text-muted">
+          Join our marketplace and showcase your products to customers.
         </p>
+
+        {!user && (
+          <Link to="/register" className="btn btn-primary">
+            Get Started
+          </Link>
+        )}
+
+        {user?.role === 'customer' && (
+          <Link
+            to="/customer/become-vendor"
+            className="btn btn-primary"
+          >
+            Apply as a Vendor
+          </Link>
+        )}
+
+        {user?.role === 'vendor' && (
+          <Link
+            to="/vendor/dashboard"
+            className="btn btn-primary"
+          >
+            Vendor Dashboard
+          </Link>
+        )}
       </section>
-    </>
+    </main>
   )
 }

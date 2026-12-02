@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_02_084801) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_02_095401) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -98,6 +98,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_084801) do
     t.datetime "updated_at", null: false
     t.index ["category_id", "status"], name: "index_products_on_category_id_and_status"
     t.index ["category_id"], name: "index_products_on_category_id"
+    t.index ["status", "created_at"], name: "index_products_on_status_and_created_at"
+    t.index ["status", "name"], name: "index_products_on_status_and_name"
+    t.index ["status", "price"], name: "index_products_on_status_and_price"
     t.index ["status"], name: "index_products_on_status"
     t.index ["vendor_profile_id", "sku"], name: "index_products_on_vendor_profile_id_and_sku", unique: true
     t.index ["vendor_profile_id", "status"], name: "index_products_on_vendor_profile_id_and_status"

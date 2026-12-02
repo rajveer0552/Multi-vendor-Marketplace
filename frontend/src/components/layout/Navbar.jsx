@@ -41,8 +41,6 @@ export default function Navbar() {
     <>
       <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
         <div className="container">
-
-          {/* Marketplace Brand */}
           <Link
             className="navbar-brand fw-bold"
             to="/"
@@ -51,7 +49,6 @@ export default function Navbar() {
             Marketplace
           </Link>
 
-          {/* Mobile Navigation Toggle */}
           <button
             className="navbar-toggler"
             type="button"
@@ -65,11 +62,31 @@ export default function Navbar() {
 
           <div
             id="main-navigation"
-            className={
-              `collapse navbar-collapse ${expanded ? 'show' : ''}`
-            }
+            className={`collapse navbar-collapse ${expanded ? 'show' : ''}`}
           >
             <ul className="navbar-nav me-auto">
+
+              {/* Public Navigation */}
+              <li className="nav-item">
+                <NavLink
+                  className="nav-link"
+                  to="/"
+                  end
+                  onClick={closeMenu}
+                >
+                  Home
+                </NavLink>
+              </li>
+
+              <li className="nav-item">
+                <NavLink
+                  className="nav-link"
+                  to="/products"
+                  onClick={closeMenu}
+                >
+                  Shop
+                </NavLink>
+              </li>
 
               {/* Customer Navigation */}
               {user?.role === 'customer' && (
@@ -225,7 +242,6 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* Error Handling */}
       {error && (
         <div className="container mt-3">
           <ErrorAlert message={error} />
