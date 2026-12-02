@@ -23,6 +23,14 @@ Rails.application.routes.draw do
         resources :vendors, only: :index
       end
 
+      resource :cart, only: :show do
+        delete :clear
+
+        resources :items,
+                  controller: "cart_items",
+                  only: %i[create update destroy]
+      end
+
       resources :products, only: %i[index show create update destroy] do
         resources :images,
                   only: %i[create destroy],

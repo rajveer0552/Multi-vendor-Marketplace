@@ -1,9 +1,17 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 
 import ProductCard from '../components/catalogue/ProductCard'
+
+vi.mock('../components/cart/AddToCartButton', () => ({
+  default: () => (
+    <button type="button">
+      Add to Cart
+    </button>
+  ),
+}))
 
 const product = {
   id: 1,

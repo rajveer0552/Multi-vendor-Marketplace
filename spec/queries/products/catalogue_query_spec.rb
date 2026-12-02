@@ -51,9 +51,11 @@ RSpec.describe Products::CatalogueQuery do
     end
 
     it "excludes products from unapproved vendors" do
-      shirt.vendor_profile.update!(status: 2)
-
-      expect(catalogue).not_to include(shirt)
+      shirt.vendor_profile.update!(
+        status: :rejected,
+        rejection_reason: "Vendor no longer meets marketplace requirements"
+      )
+      expect(described_class.new.call).not_to include(shirt)
     end
   end
 

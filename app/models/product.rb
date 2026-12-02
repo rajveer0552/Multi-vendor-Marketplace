@@ -13,6 +13,7 @@ class Product < ApplicationRecord
   belongs_to :vendor_profile
   belongs_to :category
 
+  has_many :cart_items, dependent: :destroy
   has_one :inventory,
           dependent: :restrict_with_error
 

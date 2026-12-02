@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import StockStatusBadge from '../inventory/StockStatusBadge'
+import AddToCartButton from '../cart/AddToCartButton'
 
 export default function ProductCard({ product }) {
   const image = product.images?.[0]
@@ -56,12 +57,16 @@ export default function ProductCard({ product }) {
           <StockStatusBadge status={product.availability} />
         </div>
 
-        <Link
-          to={`/products/${product.id}`}
-          className="btn btn-outline-primary mt-auto"
-        >
-          View Details
-        </Link>
+        <div className="d-grid gap-2 mt-auto">
+          <Link
+            to={`/products/${product.id}`}
+            className="btn btn-outline-primary"
+          >
+            View Details
+          </Link>
+
+          <AddToCartButton product={product} />
+        </div>
       </div>
     </article>
   )

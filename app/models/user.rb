@@ -10,6 +10,7 @@ class User < ApplicationRecord
     admin: 2
   }, validate: true
 
+  has_one :cart, dependent: :destroy
   has_one :vendor_profile,
           dependent: :restrict_with_error,
           inverse_of: :user
