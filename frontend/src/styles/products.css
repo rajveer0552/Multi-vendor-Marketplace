@@ -1,0 +1,42 @@
+.product-form-page {
+  max-width: 850px;
+}
+
+.product-card-image {
+  width: 100%;
+  height: 220px;
+  object-fit: contain;
+  background-color: #f8f9fa;
+}
+
+.product-image {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  background-color: #f8f9fa;
+}
+
+.product-image-placeholder {
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f1f5f9;
+  color: #64748b;
+  font-size: 1rem;
+}
+
+.product-form-page .form-label {
+  font-weight: 500;
+}
+
+@media (max-width: 576px) {
+  .product-card-image,
+  .product-image-placeholder {
+    height: 180px;
+  }
+
+  .product-image {
+    height: 120px;
+  }
+}
