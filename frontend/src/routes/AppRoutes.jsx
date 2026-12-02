@@ -11,12 +11,13 @@ import Home from '../pages/Home'
 import Login from '../pages/auth/Login'
 import Register from '../pages/auth/Register'
 
-import CustomerDashboard from '../pages/customer/Dashboard'
-import VendorDashboard from '../pages/vendor/Dashboard'
-import AdminDashboard from '../pages/admin/Dashboard'
+import CatalogueProducts from '../pages/catalogue/Products'
+import CatalogueProductDetails from '../pages/catalogue/ProductDetails'
 
+import CustomerDashboard from '../pages/customer/Dashboard'
 import BecomeVendor from '../pages/customer/BecomeVendor'
 
+import VendorDashboard from '../pages/vendor/Dashboard'
 import BusinessProfile from '../pages/vendor/BusinessProfile'
 import VendorProducts from '../pages/vendor/Products'
 import NewProduct from '../pages/vendor/NewProduct'
@@ -24,6 +25,7 @@ import EditProduct from '../pages/vendor/EditProduct'
 import VendorInventory from '../pages/vendor/Inventory'
 import VendorInventoryDetails from '../pages/vendor/InventoryDetails'
 
+import AdminDashboard from '../pages/admin/Dashboard'
 import VendorApplications from '../pages/admin/VendorApplications'
 import VendorApplicationDetails from '../pages/admin/VendorApplicationDetails'
 import AdminCategories from '../pages/admin/Categories'
@@ -64,9 +66,16 @@ export default function AppRoutes() {
 
         <Route path="/register" element={<Register />} />
 
+        <Route path="/forbidden" element={<Forbidden />} />
+
         <Route
-          path="/forbidden"
-          element={<Forbidden />}
+          path="/products"
+          element={<CatalogueProducts />}
+        />
+
+        <Route
+          path="/products/:id"
+          element={<CatalogueProductDetails />}
         />
 
         {/* Authenticated Routes */}
@@ -80,9 +89,7 @@ export default function AppRoutes() {
         {/* Customer Routes */}
         <Route
           element={
-            <ProtectedRoute
-              allowedRoles={[ROLES.CUSTOMER]}
-            />
+            <ProtectedRoute allowedRoles={[ROLES.CUSTOMER]} />
           }
         >
           <Route
@@ -99,9 +106,7 @@ export default function AppRoutes() {
         {/* Vendor Routes */}
         <Route
           element={
-            <ProtectedRoute
-              allowedRoles={[ROLES.VENDOR]}
-            />
+            <ProtectedRoute allowedRoles={[ROLES.VENDOR]} />
           }
         >
           <Route
@@ -143,9 +148,7 @@ export default function AppRoutes() {
         {/* Admin Routes */}
         <Route
           element={
-            <ProtectedRoute
-              allowedRoles={[ROLES.ADMIN]}
-            />
+            <ProtectedRoute allowedRoles={[ROLES.ADMIN]} />
           }
         >
           <Route
@@ -185,10 +188,7 @@ export default function AppRoutes() {
         </Route>
 
         {/* Not Found Route */}
-        <Route
-          path="*"
-          element={<NotFound />}
-        />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   )

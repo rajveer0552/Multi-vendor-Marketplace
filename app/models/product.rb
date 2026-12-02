@@ -59,6 +59,13 @@ class Product < ApplicationRecord
 
   after_create :create_inventory!
 
+  scope :publicly_visible, lambda {
+    active
+      .joins(:category, :vendor_profile)
+      .where(categories: { active: true })
+      .where(vendor_profiles: { status: :approved })
+  }
+
   private
 
   def approved_vendor

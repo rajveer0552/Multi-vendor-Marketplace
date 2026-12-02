@@ -17,6 +17,12 @@ Rails.application.routes.draw do
         end
       end
 
+      namespace :catalogue do
+        resources :products, only: %i[index show]
+        resources :categories, only: :index
+        resources :vendors, only: :index
+      end
+
       resources :products, only: %i[index show create update destroy] do
         resources :images,
                   only: %i[create destroy],
