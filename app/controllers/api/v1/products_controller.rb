@@ -63,7 +63,9 @@ module Api
       def destroy
         authorize @product
 
-        @product.destroy!
+        ::Products::Destroy.new(
+          product: @product
+        ).call
 
         render json: {
           message: "Product deleted successfully"

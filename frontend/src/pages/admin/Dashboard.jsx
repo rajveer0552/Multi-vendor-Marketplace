@@ -25,6 +25,12 @@ const features = [
     action: 'Manage Products',
   },
   {
+    title: 'Inventory Monitoring',
+    description: 'Monitor stock availability across all vendors.',
+    path: '/admin/inventory',
+    action: 'View Inventory',
+  },
+  {
     title: 'Order Management',
     description: 'Monitor marketplace orders.',
   },

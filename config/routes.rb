@@ -10,6 +10,13 @@ Rails.application.routes.draw do
       get "health", to: "health#show"
       resources :categories, only: %i[index show]
 
+      resources :inventories, only: %i[index show update] do
+        member do
+          post :adjust
+          get :movements
+        end
+      end
+
       resources :products, only: %i[index show create update destroy] do
         resources :images,
                   only: %i[create destroy],

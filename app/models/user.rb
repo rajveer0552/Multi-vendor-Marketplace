@@ -20,6 +20,11 @@ class User < ApplicationRecord
            dependent: :restrict_with_error,
            inverse_of: :reviewed_by
 
+  has_many :inventory_movements,
+           foreign_key: :performed_by_id,
+           inverse_of: :performed_by,
+           dependent: :restrict_with_error
+
   validates :first_name, :last_name,
             presence: true,
             length: { maximum: 50 }
