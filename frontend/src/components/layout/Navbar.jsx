@@ -41,6 +41,8 @@ export default function Navbar() {
     <>
       <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
         <div className="container">
+
+          {/* Marketplace Brand */}
           <Link
             className="navbar-brand fw-bold"
             to="/"
@@ -49,13 +51,14 @@ export default function Navbar() {
             Marketplace
           </Link>
 
+          {/* Mobile Navigation Toggle */}
           <button
             className="navbar-toggler"
             type="button"
             aria-label="Toggle navigation"
             aria-expanded={expanded}
             aria-controls="main-navigation"
-            onClick={() => setExpanded(!expanded)}
+            onClick={() => setExpanded(previous => !previous)}
           >
             <span className="navbar-toggler-icon" />
           </button>
@@ -67,6 +70,8 @@ export default function Navbar() {
             }
           >
             <ul className="navbar-nav me-auto">
+
+              {/* Customer Navigation */}
               {user?.role === 'customer' && (
                 <li className="nav-item">
                   <NavLink
@@ -79,30 +84,67 @@ export default function Navbar() {
                 </li>
               )}
 
+              {/* Vendor Navigation */}
               {user?.role === 'vendor' && (
-                <li className="nav-item">
-                  <NavLink
-                    className="nav-link"
-                    to="/vendor/profile"
-                    onClick={closeMenu}
-                  >
-                    Business Profile
-                  </NavLink>
-                </li>
+                <>
+                  <li className="nav-item">
+                    <NavLink
+                      className="nav-link"
+                      to="/vendor/profile"
+                      onClick={closeMenu}
+                    >
+                      Business Profile
+                    </NavLink>
+                  </li>
+
+                  <li className="nav-item">
+                    <NavLink
+                      className="nav-link"
+                      to="/vendor/products"
+                      onClick={closeMenu}
+                    >
+                      Products
+                    </NavLink>
+                  </li>
+                </>
               )}
 
+              {/* Admin Navigation */}
               {user?.role === 'admin' && (
-                <li className="nav-item">
-                  <NavLink
-                    className="nav-link"
-                    to="/admin/vendor-applications"
-                    onClick={closeMenu}
-                  >
-                    Vendor Applications
-                  </NavLink>
-                </li>
+                <>
+                  <li className="nav-item">
+                    <NavLink
+                      className="nav-link"
+                      to="/admin/vendor-applications"
+                      onClick={closeMenu}
+                    >
+                      Vendor Applications
+                    </NavLink>
+                  </li>
+
+                  <li className="nav-item">
+                    <NavLink
+                      className="nav-link"
+                      to="/admin/categories"
+                      onClick={closeMenu}
+                    >
+                      Categories
+                    </NavLink>
+                  </li>
+
+                  <li className="nav-item">
+                    <NavLink
+                      className="nav-link"
+                      to="/admin/products"
+                      onClick={closeMenu}
+                    >
+                      Products
+                    </NavLink>
+                  </li>
+                </>
               )}
 
+              {/* Dashboard Navigation */}
               {user && (
                 <li className="nav-item">
                   <NavLink
@@ -116,6 +158,7 @@ export default function Navbar() {
               )}
             </ul>
 
+            {/* Authentication Actions */}
             {!loading && (
               <div className="d-flex flex-wrap align-items-center gap-3">
                 {user ? (
@@ -129,6 +172,7 @@ export default function Navbar() {
                     </span>
 
                     <button
+                      type="button"
                       className="btn btn-outline-light"
                       onClick={handleLogout}
                       disabled={submitting}
@@ -161,6 +205,7 @@ export default function Navbar() {
         </div>
       </nav>
 
+      {/* Error Handling */}
       {error && (
         <div className="container mt-3">
           <ErrorAlert message={error} />

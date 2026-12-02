@@ -8,7 +8,13 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       get "health", to: "health#show"
+      resources :categories, only: %i[index show]
 
+      resources :products, only: %i[index show create update destroy] do
+        resources :images,
+                  only: %i[create destroy],
+                  controller: "products/images"
+      end
       namespace :auth do
         get "csrf", to: "csrf#show"
         post "register", to: "registrations#create"
@@ -29,6 +35,11 @@ Rails.application.routes.draw do
       resource :vendor_profile, only: %i[show create]
 
       namespace :admin do
+        resources :categories, only: %i[create update]
+
+        resources :products, only: [] do
+          patch :deactivate, on: :member
+        end
         resources :vendor_profiles, only: %i[index show] do
           member do
             patch :approve

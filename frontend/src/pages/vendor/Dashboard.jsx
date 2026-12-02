@@ -11,6 +11,8 @@ const features = [
   {
     title: 'Manage Products',
     description: 'Create, update and manage your products.',
+    path: '/vendor/products',
+    action: 'Manage Products',
   },
   {
     title: 'Inventory',

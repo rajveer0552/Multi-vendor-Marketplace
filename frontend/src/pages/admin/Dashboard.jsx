@@ -13,8 +13,16 @@ const features = [
     description: 'Manage marketplace user accounts.',
   },
   {
+    title: 'Category Management',
+    description: 'Create and manage marketplace categories.',
+    path: '/admin/categories',
+    action: 'Manage Categories',
+  },
+  {
     title: 'Product Management',
     description: 'Monitor marketplace product listings.',
+    path: '/admin/products',
+    action: 'Manage Products',
   },
   {
     title: 'Order Management',

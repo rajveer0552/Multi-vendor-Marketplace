@@ -10,13 +10,13 @@ export class ApiError extends Error {
 }
 
 async function parseResponse(response) {
-  const contentType = response.headers.get('content-type') || ''
+  const contentType = response.headers.get('content-type') || '';
 
   if (contentType.includes('application/json')) {
-    return response.json()
+    return response.json();
   }
 
-  return null
+  return null;
 }
 
 async function getCsrfToken() {
@@ -48,8 +48,8 @@ export async function apiRequest(path, options = {}) {
 
   headers.set('Accept', 'application/json')
 
-  if (options.body) {
-    headers.set('Content-Type', 'application/json')
+  if (options.body && !(options.body instanceof FormData)) {
+    headers.set('Content-Type', 'application/json');
   }
 
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {

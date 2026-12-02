@@ -7,6 +7,7 @@ class VendorProfile < ApplicationRecord
              class_name: "User",
              optional: true,
              inverse_of: :reviewed_vendor_profiles
+  has_many :products, dependent: :restrict_with_error
 
   enum :status, {
     pending: 0,
