@@ -4,11 +4,31 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
-  enum :role, { customer: 0, vendor: 1, admin: 2 }, validate: true
+  enum :role, {
+    customer: 0,
+    vendor: 1,
+    admin: 2
+  }, validate: true
 
-  validates :first_name, :last_name, presence: true, length: { maximum: 50 }
+  has_one :vendor_profile,
+          dependent: :restrict_with_error,
+          inverse_of: :user
+
+  has_many :reviewed_vendor_profiles,
+           class_name: "VendorProfile",
+           foreign_key: :reviewed_by_id,
+           dependent: :restrict_with_error,
+           inverse_of: :reviewed_by
+
+  validates :first_name, :last_name,
+            presence: true,
+            length: { maximum: 50 }
 
   def full_name
     "#{first_name} #{last_name}"
+  end
+
+  def approved_vendor?
+    vendor? && vendor_profile&.approved? == true
   end
 end

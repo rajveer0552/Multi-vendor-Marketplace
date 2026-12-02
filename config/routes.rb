@@ -25,6 +25,17 @@ Rails.application.routes.draw do
         get "vendor", to: "/api/v1/dashboards#vendor"
         get "admin", to: "/api/v1/dashboards#admin"
       end
+
+      resource :vendor_profile, only: %i[show create]
+
+      namespace :admin do
+        resources :vendor_profiles, only: %i[index show] do
+          member do
+            patch :approve
+            patch :reject
+          end
+        end
+      end
     end
   end
 end

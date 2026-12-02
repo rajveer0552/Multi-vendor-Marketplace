@@ -3,6 +3,12 @@ import { getVendorDashboard } from '../../api/dashboard'
 
 const features = [
   {
+    title: 'Business Profile',
+    description: 'View your registered business details.',
+    path: '/vendor/profile',
+    action: 'View Profile',
+  },
+  {
     title: 'Manage Products',
     description: 'Create, update and manage your products.',
   },
@@ -21,10 +27,6 @@ const features = [
   {
     title: 'Payments',
     description: 'Monitor commissions and payouts.',
-  },
-  {
-    title: 'Store Settings',
-    description: 'Manage your vendor business profile.',
   },
 ]
 

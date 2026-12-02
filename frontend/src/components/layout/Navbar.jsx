@@ -67,16 +67,41 @@ export default function Navbar() {
             }
           >
             <ul className="navbar-nav me-auto">
-              <li className="nav-item">
-                <NavLink
-                  className="nav-link"
-                  to="/"
-                  end
-                  onClick={closeMenu}
-                >
-                  Home
-                </NavLink>
-              </li>
+              {user?.role === 'customer' && (
+                <li className="nav-item">
+                  <NavLink
+                    className="nav-link"
+                    to="/customer/become-vendor"
+                    onClick={closeMenu}
+                  >
+                    Become a Vendor
+                  </NavLink>
+                </li>
+              )}
+
+              {user?.role === 'vendor' && (
+                <li className="nav-item">
+                  <NavLink
+                    className="nav-link"
+                    to="/vendor/profile"
+                    onClick={closeMenu}
+                  >
+                    Business Profile
+                  </NavLink>
+                </li>
+              )}
+
+              {user?.role === 'admin' && (
+                <li className="nav-item">
+                  <NavLink
+                    className="nav-link"
+                    to="/admin/vendor-applications"
+                    onClick={closeMenu}
+                  >
+                    Vendor Applications
+                  </NavLink>
+                </li>
+              )}
 
               {user && (
                 <li className="nav-item">

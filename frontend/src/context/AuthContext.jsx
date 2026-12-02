@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { AuthContext } from './authContext'
 
 import {
@@ -47,6 +47,26 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
+  const refreshUser = useCallback(async () => {
+    try {
+      const response = await getCurrentUser()
+
+      setUser(response.user)
+      setSessionError('')
+
+      return response.user
+    } catch (error) {
+      if (error.status === 401) {
+        setUser(null)
+        setSessionError('')
+
+        return null
+      }
+
+      throw error
+    }
+  }, [])
+
   async function login(credentials) {
     const response = await loginUser(credentials)
 
@@ -81,6 +101,7 @@ export function AuthProvider({ children }) {
     login,
     register,
     logout,
+    refreshUser,
   }
 
   return (
