@@ -13,6 +13,10 @@ class OrderPolicy < ApplicationPolicy
     customer?
   end
 
+  def create?
+    customer?
+  end
+
   class Scope < ApplicationPolicy::Scope
     def resolve
       return scope.none unless user&.customer?

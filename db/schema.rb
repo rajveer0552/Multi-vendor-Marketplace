@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_21_063009) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_21_064508) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -125,6 +125,23 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_063009) do
     t.check_constraint "movement_type = ANY (ARRAY[0, 1])", name: "inventory_movements_valid_type"
     t.check_constraint "quantity > 0", name: "inventory_movements_positive_quantity"
     t.check_constraint "quantity_before >= 0 AND quantity_after >= 0", name: "inventory_movements_non_negative_stock"
+  end
+
+  create_table "inventory_reservations", force: :cascade do |t|
+    t.bigint "inventory_id", null: false
+    t.bigint "order_item_id", null: false
+    t.integer "quantity", null: false
+    t.integer "status", default: 0, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_inventory_reservations_on_expires_at"
+    t.index ["inventory_id"], name: "index_inventory_reservations_on_inventory_id"
+    t.index ["order_item_id"], name: "index_inventory_reservations_on_order_item_id"
+    t.index ["order_item_id"], name: "index_inventory_reservations_on_order_item_id_unique", unique: true
+    t.index ["status"], name: "index_inventory_reservations_on_status"
+    t.check_constraint "quantity > 0", name: "inventory_reservations_positive_quantity"
+    t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3])", name: "inventory_reservations_valid_status"
   end
 
   create_table "order_items", force: :cascade do |t|
@@ -256,6 +273,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_063009) do
   add_foreign_key "inventories", "products"
   add_foreign_key "inventory_movements", "inventories"
   add_foreign_key "inventory_movements", "users", column: "performed_by_id"
+  add_foreign_key "inventory_reservations", "inventories"
+  add_foreign_key "inventory_reservations", "order_items"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products"
   add_foreign_key "order_items", "vendor_profiles"

@@ -172,6 +172,76 @@ RSpec.describe "Orders", type: :request do
   end
 
   # ─────────────────────────────────────────────
+  # POST /api/v1/orders (place order)
+  # ─────────────────────────────────────────────
+  describe "POST /api/v1/orders" do
+    let(:place_params) do
+      {
+        checkout: {
+          shipping_address_id: shipping_address.id,
+          billing_address_id: billing_address.id
+        }
+      }
+    end
+
+    context "when unauthenticated" do
+      it "returns 401" do
+        post "/api/v1/orders", params: place_params
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context "when authenticated as a customer with valid cart" do
+      before do
+        add_to_cart(2)
+        login_as_user(customer)
+      end
+
+      it "creates an order and returns 201" do
+        post "/api/v1/orders", params: place_params
+
+        expect(response).to have_http_status(:created)
+        expect(response.parsed_body["order"]["order_number"]).to match(/\AORD-/)
+      end
+
+      it "reserves inventory" do
+        expect { post "/api/v1/orders", params: place_params }
+          .to change(InventoryReservation, :count).by(1)
+      end
+
+      it "is idempotent with same idempotency_key" do
+        keyed = { checkout: place_params[:checkout].merge(idempotency_key: "test-key-99") }
+        post "/api/v1/orders", params: keyed
+        first_id = response.parsed_body["order"]["id"]
+
+        post "/api/v1/orders", params: keyed
+        second_id = response.parsed_body["order"]["id"]
+
+        expect(first_id).to eq(second_id)
+        expect(Order.count).to eq(1)
+      end
+    end
+
+    context "when cart is empty" do
+      before { login_as_user(customer) }
+
+      it "returns 422" do
+        post "/api/v1/orders", params: place_params
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
+
+    context "when vendor" do
+      before { login_as_user(vendor) }
+
+      it "returns 403" do
+        post "/api/v1/orders", params: place_params
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+  end
+
+  # ─────────────────────────────────────────────
   # GET /api/v1/orders
   # ─────────────────────────────────────────────
   describe "GET /api/v1/orders" do

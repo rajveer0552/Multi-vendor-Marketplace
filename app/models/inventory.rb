@@ -8,6 +8,9 @@ class Inventory < ApplicationRecord
   has_many :inventory_movements,
            dependent: :restrict_with_error
 
+  has_many :inventory_reservations,
+           dependent: :destroy
+
   validates :product_id, uniqueness: true
 
   validates :quantity,

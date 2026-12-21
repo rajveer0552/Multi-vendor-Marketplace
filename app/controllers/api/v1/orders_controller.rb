@@ -52,10 +52,29 @@ module Api
                status: :ok
       end
 
+      # POST /api/v1/orders
+      def create
+        authorize Order, :create?
+
+        result = Checkout::PlaceOrder.call(
+          customer: current_user,
+          shipping_address_id: checkout_params[:shipping_address_id],
+          billing_address_id: checkout_params[:billing_address_id],
+          idempotency_key: checkout_params[:idempotency_key]
+        )
+
+        if result.success?
+          render json: { order: OrderSerializer.new(result.order).as_json },
+                 status: :created
+        else
+          render json: { errors: result.errors }, status: :unprocessable_content
+        end
+      end
+
       private
 
       def checkout_params
-        params.require(:checkout).permit(:shipping_address_id, :billing_address_id)
+        params.require(:checkout).permit(:shipping_address_id, :billing_address_id, :idempotency_key)
       end
     end
   end
