@@ -1,11 +1,14 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
+import { loadStripe } from '@stripe/stripe-js'
+import { Elements } from '@stripe/react-stripe-js'
 
 import Loader from '../../components/common/Loader'
 import ErrorAlert from '../../components/common/ErrorAlert'
+import StripePaymentForm from '../../components/payments/StripePaymentForm'
 
 import { getOrder } from '../../api/orders'
-import { createPaymentIntent } from '../../api/payments'
+import { getStripeConfig, createPaymentIntent } from '../../api/payments'
 import { formatCurrency } from '../../utils/currency'
 
 export default function Payment() {
@@ -13,18 +16,43 @@ export default function Payment() {
   const navigate = useNavigate()
 
   const [order, setOrder]               = useState(null)
-  const [paymentData, setPaymentData]   = useState(null)
-  const [loading, setLoading]           = useState(true)
-  const [initiating, setInitiating]     = useState(false)
-  const [error, setError]               = useState('')
+  const [stripePromise, setStripePromise] = useState(null)
+  const [clientSecret, setClientSecret]   = useState(null)
+  const [loading, setLoading]             = useState(true)
+  const [error, setError]                 = useState('')
 
+  // Load order and initialize payment intent
   useEffect(() => {
     let active = true
 
-    async function load() {
+    async function init() {
       try {
-        const o = await getOrder(orderId)
-        if (active) setOrder(o)
+        const [orderData, configData] = await Promise.all([
+          getOrder(orderId),
+          getStripeConfig(),
+        ])
+
+        if (!active) return
+
+        setOrder(orderData)
+
+        // Already paid
+        if (
+          orderData.payment_status === 'payment_succeeded' ||
+          orderData.order_status === 'confirmed'
+        ) {
+          return
+        }
+
+        // Load Stripe.js with publishable key
+        if (configData.publishable_key) {
+          setStripePromise(loadStripe(configData.publishable_key))
+        }
+
+        // Create payment intent
+        const idempotencyKey = `payment-${orderId}-init`
+        const paymentData = await createPaymentIntent(orderId, idempotencyKey)
+        if (active) setClientSecret(paymentData.client_secret)
       } catch (err) {
         if (active) setError(err.message)
       } finally {
@@ -32,22 +60,16 @@ export default function Payment() {
       }
     }
 
-    load()
+    init()
     return () => { active = false }
   }, [orderId])
 
-  async function handleInitiatePayment() {
-    setInitiating(true)
-    setError('')
-    try {
-      const idempotencyKey = `payment-${orderId}-${Date.now()}`
-      const data = await createPaymentIntent(orderId, idempotencyKey)
-      setPaymentData(data)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setInitiating(false)
-    }
+  function handlePaymentSuccess() {
+    navigate(`/customer/orders/${orderId}`)
+  }
+
+  function handlePaymentError(msg) {
+    setError(msg)
   }
 
   if (loading) return <div className="container py-4"><Loader /></div>
@@ -56,7 +78,11 @@ export default function Payment() {
     return <div className="container py-4"><ErrorAlert message={error || 'Order not found'} /></div>
   }
 
-  if (order.payment_status === 'payment_succeeded' || order.order_status === 'confirmed') {
+  // Already paid
+  if (
+    order.payment_status === 'payment_succeeded' ||
+    order.order_status === 'confirmed'
+  ) {
     return (
       <main className="container py-4">
         <div className="card shadow-sm text-center py-5">
@@ -85,14 +111,15 @@ export default function Payment() {
 
       <div className="row g-4 justify-content-center">
         <div className="col-md-6">
-          <div className="card shadow-sm">
+          {/* Order summary card */}
+          <div className="card shadow-sm mb-3">
             <div className="card-header"><strong>Order Summary</strong></div>
             <div className="card-body">
               <p className="mb-1">
                 <span className="text-muted">Order:</span>{' '}
                 <strong>{order.order_number}</strong>
               </p>
-              <p className="mb-1">
+              <p className="mb-0">
                 <span className="text-muted">Items:</span> {order.items?.length}
               </p>
               <hr />
@@ -103,32 +130,41 @@ export default function Payment() {
             </div>
           </div>
 
-          {!paymentData ? (
-            <div className="mt-3">
-              <button
-                type="button"
-                className="btn btn-primary w-100"
-                onClick={handleInitiatePayment}
-                disabled={initiating}
-              >
-                {initiating ? 'Preparing Payment…' : 'Proceed to Pay'}
-              </button>
-              <p className="text-muted small text-center mt-2">
-                Secure payment powered by Stripe (coming in next phase).
-              </p>
-            </div>
-          ) : (
-            <div className="card mt-3 shadow-sm">
+          {/* Stripe Payment Element */}
+          {clientSecret && stripePromise ? (
+            <div className="card shadow-sm">
+              <div className="card-header"><strong>Card Details</strong></div>
               <div className="card-body">
-                <h3 className="h5 mb-3">Payment Ready</h3>
-                <p className="text-muted small">
-                  Payment Intent created. Stripe Payment Element will be integrated in the next phase.
-                </p>
+                <Elements
+                  stripe={stripePromise}
+                  options={{
+                    clientSecret,
+                    appearance: { theme: 'stripe' },
+                  }}
+                >
+                  <StripePaymentForm
+                    amount={order.total_amount}
+                    onSuccess={handlePaymentSuccess}
+                    onError={handlePaymentError}
+                  />
+                </Elements>
+              </div>
+            </div>
+          ) : clientSecret && !stripePromise ? (
+            /* Stripe not configured — placeholder for dev without real keys */
+            <div className="card shadow-sm">
+              <div className="card-header"><strong>Payment (Test Mode — No Stripe Keys)</strong></div>
+              <div className="card-body">
                 <div className="alert alert-info small">
-                  <strong>Payment ID:</strong> {paymentData.payment?.id}<br />
-                  <strong>Status:</strong> {paymentData.payment?.status}<br />
-                  <strong>Reference:</strong> {paymentData.client_secret}
+                  <strong>Stripe is not configured.</strong> Add your Stripe test keys to
+                  Rails credentials or environment variables to enable the payment form.
+                  <br /><br />
+                  <code>STRIPE_SECRET_KEY=sk_test_...</code><br />
+                  <code>STRIPE_PUBLISHABLE_KEY=pk_test_...</code>
                 </div>
+                <p className="text-muted small">
+                  Payment Intent created: <code>{clientSecret.substring(0, 30)}…</code>
+                </p>
                 <button
                   type="button"
                   className="btn btn-outline-secondary w-100"
@@ -138,7 +174,18 @@ export default function Payment() {
                 </button>
               </div>
             </div>
+          ) : (
+            <div className="card shadow-sm">
+              <div className="card-body text-center">
+                <Loader />
+                <p className="text-muted mt-2">Preparing payment…</p>
+              </div>
+            </div>
           )}
+
+          <p className="text-muted small text-center mt-3">
+            Use Stripe test card <strong>4242 4242 4242 4242</strong> with any future date and CVC.
+          </p>
         </div>
       </div>
     </main>

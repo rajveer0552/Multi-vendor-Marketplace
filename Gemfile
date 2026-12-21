@@ -35,6 +35,8 @@ gem "pundit", "~> 2.4"
 
 gem "json", "~> 2.0"
 
+gem "stripe", "~> 12.0"
+
 # Use Redis adapter to run Action Cable in production
 # gem "redis", ">= 4.0.1"
 
