@@ -30,6 +30,12 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :orders, only: %i[index show] do
+        collection do
+          post :checkout_preview
+        end
+      end
+
       resource :cart, only: :show do
         delete :clear
 
