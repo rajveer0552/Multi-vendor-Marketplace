@@ -11,6 +11,7 @@ class User < ApplicationRecord
   }, validate: true
 
   has_one :cart, dependent: :destroy
+  has_many :addresses, dependent: :destroy
   has_one :vendor_profile,
           dependent: :restrict_with_error,
           inverse_of: :user

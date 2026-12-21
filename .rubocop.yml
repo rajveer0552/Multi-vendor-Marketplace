@@ -42,3 +42,19 @@ RSpec/MultipleMemoizedHelpers:
   Max: 10
 Metrics/MethodLength:
   Max: 20
+
+# Column names like address_line_1 follow database conventions
+# and must not be renamed. Suppress the VariableNumber cop globally.
+Naming/VariableNumber:
+  Enabled: false
+
+# Inline locale messages are acceptable for a portfolio project.
+Rails/I18nLocaleTexts:
+  Enabled: false
+
+# update_columns and update_all are used intentionally to bypass
+# callbacks when clearing default address flags inside transactions.
+Rails/SkipsModelValidations:
+  Exclude:
+    - "app/models/address.rb"
+    - "app/services/addresses/set_default.rb"

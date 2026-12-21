@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_02_103710) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_21_060926) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -40,6 +40,29 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_103710) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "addresses", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "full_name", limit: 100, null: false
+    t.string "phone", limit: 15, null: false
+    t.string "address_line_1", limit: 255, null: false
+    t.string "address_line_2", limit: 255
+    t.string "city", limit: 100, null: false
+    t.string "state", limit: 100, null: false
+    t.string "postal_code", limit: 10, null: false
+    t.string "country", limit: 2, default: "IN", null: false
+    t.boolean "default_shipping", default: false, null: false
+    t.boolean "default_billing", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "created_at"], name: "index_addresses_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_addresses_on_user_id"
+    t.index ["user_id"], name: "index_addresses_on_user_id_default_billing", unique: true, where: "(default_billing = true)"
+    t.index ["user_id"], name: "index_addresses_on_user_id_default_shipping", unique: true, where: "(default_shipping = true)"
+    t.check_constraint "country::text = 'IN'::text", name: "addresses_country_in"
+    t.check_constraint "phone::text ~ '^(\\+91)?[6-9][0-9]{9}$'::text", name: "addresses_valid_phone"
+    t.check_constraint "postal_code::text ~ '^[0-9]{6}$'::text", name: "addresses_valid_postal_code"
   end
 
   create_table "cart_items", force: :cascade do |t|
@@ -173,6 +196,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_02_103710) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "addresses", "users"
   add_foreign_key "cart_items", "carts"
   add_foreign_key "cart_items", "products"
   add_foreign_key "carts", "users"

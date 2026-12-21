@@ -23,6 +23,13 @@ Rails.application.routes.draw do
         resources :vendors, only: :index
       end
 
+      resources :addresses, only: %i[index show create update destroy] do
+        member do
+          patch :set_default_shipping
+          patch :set_default_billing
+        end
+      end
+
       resource :cart, only: :show do
         delete :clear
 

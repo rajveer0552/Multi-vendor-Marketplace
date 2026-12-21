@@ -17,6 +17,7 @@ import CatalogueProductDetails from '../pages/catalogue/ProductDetails'
 import CustomerDashboard from '../pages/customer/Dashboard'
 import BecomeVendor from '../pages/customer/BecomeVendor'
 import Cart from '../pages/customer/Cart'
+import Addresses from '../pages/customer/Addresses'
 
 import VendorDashboard from '../pages/vendor/Dashboard'
 import BusinessProfile from '../pages/vendor/BusinessProfile'
@@ -107,6 +108,11 @@ export default function AppRoutes() {
             <Route
               path="/customer/cart"
               element={<Cart />}
+            />
+
+            <Route
+              path="/customer/addresses"
+              element={<Addresses />}
             />
           </Route>
 
