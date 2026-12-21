@@ -17,6 +17,21 @@ class OrderPolicy < ApplicationPolicy
     customer?
   end
 
+  def cancel?
+    return false unless owns_order?
+
+    # Customers can only cancel pending_payment or confirmed orders
+    %w[pending_payment confirmed].include?(record.order_status)
+  end
+
+  def admin_index?
+    user&.admin?
+  end
+
+  def admin_show?
+    user&.admin?
+  end
+
   class Scope < ApplicationPolicy::Scope
     def resolve
       return scope.none unless user&.customer?

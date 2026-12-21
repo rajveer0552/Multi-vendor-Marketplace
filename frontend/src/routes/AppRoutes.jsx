@@ -18,6 +18,9 @@ import CustomerDashboard from '../pages/customer/Dashboard'
 import BecomeVendor from '../pages/customer/BecomeVendor'
 import Cart from '../pages/customer/Cart'
 import Addresses from '../pages/customer/Addresses'
+import Checkout from '../pages/customer/Checkout'
+import Orders from '../pages/customer/Orders'
+import OrderDetail from '../pages/customer/OrderDetail'
 
 import VendorDashboard from '../pages/vendor/Dashboard'
 import BusinessProfile from '../pages/vendor/BusinessProfile'
@@ -26,6 +29,7 @@ import NewProduct from '../pages/vendor/NewProduct'
 import EditProduct from '../pages/vendor/EditProduct'
 import VendorInventory from '../pages/vendor/Inventory'
 import VendorInventoryDetails from '../pages/vendor/InventoryDetails'
+import VendorOrders from '../pages/vendor/Orders'
 
 import AdminDashboard from '../pages/admin/Dashboard'
 import VendorApplications from '../pages/admin/VendorApplications'
@@ -114,6 +118,21 @@ export default function AppRoutes() {
               path="/customer/addresses"
               element={<Addresses />}
             />
+
+            <Route
+              path="/customer/checkout"
+              element={<Checkout />}
+            />
+
+            <Route
+              path="/customer/orders"
+              element={<Orders />}
+            />
+
+            <Route
+              path="/customer/orders/:id"
+              element={<OrderDetail />}
+            />
           </Route>
 
           {/* Vendor Routes */}
@@ -156,6 +175,11 @@ export default function AppRoutes() {
             <Route
               path="/vendor/inventory/:id"
               element={<VendorInventoryDetails />}
+            />
+
+            <Route
+              path="/vendor/orders"
+              element={<VendorOrders />}
             />
           </Route>
 

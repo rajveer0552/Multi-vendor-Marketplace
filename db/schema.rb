@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_21_064508) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_21_072021) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -156,15 +156,31 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_064508) do
     t.decimal "line_total", precision: 12, scale: 2, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "vendor_order_id"
     t.index ["order_id", "product_id"], name: "index_order_items_on_order_id_and_product_id"
     t.index ["order_id"], name: "index_order_items_on_order_id"
     t.index ["product_id"], name: "index_order_items_on_product_id"
+    t.index ["vendor_order_id"], name: "index_order_items_on_vendor_order_id"
     t.index ["vendor_profile_id"], name: "index_order_items_on_vendor_profile_id"
     t.index ["vendor_profile_id"], name: "index_order_items_on_vendor_profile_id_coverage"
     t.check_constraint "currency::text = 'INR'::text", name: "order_items_valid_currency"
     t.check_constraint "line_total > 0::numeric", name: "order_items_positive_line_total"
     t.check_constraint "quantity > 0", name: "order_items_positive_quantity"
     t.check_constraint "unit_price > 0::numeric", name: "order_items_positive_unit_price"
+  end
+
+  create_table "order_status_histories", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.bigint "actor_id"
+    t.string "from_status", limit: 32, null: false
+    t.string "to_status", limit: 32, null: false
+    t.string "event", limit: 64, null: false
+    t.text "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_order_status_histories_on_actor_id"
+    t.index ["order_id", "created_at"], name: "index_order_status_histories_on_order_id_and_created_at"
+    t.index ["order_id"], name: "index_order_status_histories_on_order_id"
   end
 
   create_table "orders", force: :cascade do |t|
@@ -239,6 +255,30 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_064508) do
     t.check_constraint "role = ANY (ARRAY[0, 1, 2])", name: "users_role_check"
   end
 
+  create_table "vendor_orders", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.bigint "vendor_profile_id", null: false
+    t.decimal "subtotal", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "commission_rate", precision: 5, scale: 4, default: "0.1", null: false
+    t.decimal "commission_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "vendor_earnings", precision: 12, scale: 2, default: "0.0", null: false
+    t.string "currency", limit: 3, default: "INR", null: false
+    t.integer "fulfilment_status", default: 0, null: false
+    t.string "tracking_number", limit: 100
+    t.string "carrier", limit: 100
+    t.datetime "shipped_at"
+    t.datetime "delivered_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fulfilment_status"], name: "index_vendor_orders_on_fulfilment_status"
+    t.index ["order_id", "vendor_profile_id"], name: "index_vendor_orders_on_order_and_vendor", unique: true
+    t.index ["order_id"], name: "index_vendor_orders_on_order_id"
+    t.index ["vendor_profile_id"], name: "index_vendor_orders_on_vendor_profile_id"
+    t.check_constraint "currency::text = 'INR'::text", name: "vendor_orders_valid_currency"
+    t.check_constraint "fulfilment_status = ANY (ARRAY[0, 1, 2, 3, 4])", name: "vendor_orders_valid_fulfilment_status"
+    t.check_constraint "subtotal >= 0::numeric AND commission_amount >= 0::numeric AND vendor_earnings >= 0::numeric", name: "vendor_orders_non_negative_amounts"
+  end
+
   create_table "vendor_profiles", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "business_name", null: false
@@ -277,10 +317,15 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_064508) do
   add_foreign_key "inventory_reservations", "order_items"
   add_foreign_key "order_items", "orders"
   add_foreign_key "order_items", "products"
+  add_foreign_key "order_items", "vendor_orders"
   add_foreign_key "order_items", "vendor_profiles"
+  add_foreign_key "order_status_histories", "orders"
+  add_foreign_key "order_status_histories", "users", column: "actor_id"
   add_foreign_key "orders", "users", column: "customer_id"
   add_foreign_key "products", "categories"
   add_foreign_key "products", "vendor_profiles"
+  add_foreign_key "vendor_orders", "orders"
+  add_foreign_key "vendor_orders", "vendor_profiles"
   add_foreign_key "vendor_profiles", "users"
   add_foreign_key "vendor_profiles", "users", column: "reviewed_by_id"
 end

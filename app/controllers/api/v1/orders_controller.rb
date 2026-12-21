@@ -71,6 +71,26 @@ module Api
         end
       end
 
+      # POST /api/v1/orders/:id/cancel
+      def cancel
+        order = Order.includes(:order_items, :vendor_orders).find(params[:id])
+        authorize order, :cancel?
+
+        result = Orders::Transition.call(
+          order: order,
+          to_status: "cancelled",
+          actor: current_user,
+          event: "customer_cancelled",
+          note: params[:note]
+        )
+
+        if result.success?
+          render json: { order: OrderSerializer.new(result.order).as_json }, status: :ok
+        else
+          render json: { errors: result.errors }, status: :unprocessable_content
+        end
+      end
+
       private
 
       def checkout_params

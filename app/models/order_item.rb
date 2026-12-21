@@ -4,6 +4,7 @@ class OrderItem < ApplicationRecord
   belongs_to :order
   belongs_to :product, optional: true
   belongs_to :vendor_profile, optional: true
+  belongs_to :vendor_order, optional: true
   has_one :inventory_reservation, dependent: :destroy
 
   validates :product_name,

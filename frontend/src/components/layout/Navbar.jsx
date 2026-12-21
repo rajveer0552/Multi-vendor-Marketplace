@@ -100,6 +100,11 @@ export default function Navbar() {
                     'My Addresses',
                   )}
 
+                  {navigationLink(
+                    '/customer/orders',
+                    'My Orders',
+                  )}
+
                   <li className="nav-item">
                     <CartLink onClick={closeMenu} />
                   </li>
@@ -121,6 +126,11 @@ export default function Navbar() {
                   {navigationLink(
                     '/vendor/inventory',
                     'Inventory',
+                  )}
+
+                  {navigationLink(
+                    '/vendor/orders',
+                    'Orders',
                   )}
                 </>
               )}
