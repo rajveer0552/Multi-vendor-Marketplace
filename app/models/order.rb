@@ -3,6 +3,8 @@
 class Order < ApplicationRecord
   belongs_to :customer, class_name: "User"
   has_many :order_items, dependent: :destroy
+  has_many :vendor_orders, dependent: :destroy
+  has_many :order_status_histories, dependent: :destroy
 
   enum :order_status, {
     pending_payment: 0,

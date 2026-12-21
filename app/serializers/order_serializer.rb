@@ -22,7 +22,22 @@ class OrderSerializer
       expires_at: @order.expires_at,
       created_at: @order.created_at,
       updated_at: @order.updated_at,
-      items: @order.order_items.map { |i| OrderItemSerializer.new(i).as_json }
+      items: @order.order_items.map { |i| OrderItemSerializer.new(i).as_json },
+      status_history: @order.order_status_histories
+                            .chronological
+                            .map { |h| status_history_entry(h) }
+    }
+  end
+
+  private
+
+  def status_history_entry(entry)
+    {
+      from_status: entry.from_status,
+      to_status: entry.to_status,
+      event: entry.event,
+      note: entry.note,
+      created_at: entry.created_at
     }
   end
 end

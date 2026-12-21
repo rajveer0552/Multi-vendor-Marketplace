@@ -95,6 +95,18 @@ module Checkout
         # Reserve inventory — locks rows in deterministic order
         InventoryReservations::Reserve.call(order_items: order.order_items.includes(product: :inventory))
 
+        # Split order items into per-vendor suborders
+        Orders::SplitByVendor.call(order: order)
+
+        # Record initial status history
+        OrderStatusHistory.create!(
+          order: order,
+          actor: @customer,
+          from_status: "none",
+          to_status: "pending_payment",
+          event: "order_placed"
+        )
+
         # Clear the customer's cart
         @customer.cart&.cart_items&.destroy_all
       end

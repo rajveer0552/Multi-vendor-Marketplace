@@ -34,6 +34,15 @@ Rails.application.routes.draw do
         collection do
           post :checkout_preview
         end
+        member do
+          post :cancel
+        end
+      end
+
+      resources :vendor_orders, only: %i[index show] do
+        member do
+          patch :advance
+        end
       end
 
       resource :cart, only: :show do
@@ -70,6 +79,8 @@ Rails.application.routes.draw do
 
       namespace :admin do
         resources :categories, only: %i[create update]
+
+        resources :orders, only: %i[index show]
 
         resources :products, only: [] do
           patch :deactivate, on: :member

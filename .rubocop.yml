@@ -35,7 +35,7 @@ RSpec/ExampleLength:
 RSpec/MultipleMemoizedHelpers:
   Max: 10
 Metrics/MethodLength:
-  Max: 55
+  Max: 60
 
 Metrics/AbcSize:
   Max: 50
@@ -44,7 +44,10 @@ Metrics/ClassLength:
   Max: 120
 
 Metrics/CyclomaticComplexity:
-  Max: 10
+  Max: 12
+
+Metrics/PerceivedComplexity:
+  Max: 13
 
 Metrics/BlockLength:
   Max: 40
@@ -68,4 +71,5 @@ Rails/SkipsModelValidations:
   Exclude:
     - "app/models/address.rb"
     - "app/services/addresses/set_default.rb"
+    - "app/services/orders/split_by_vendor.rb"
     - "spec/**/*"

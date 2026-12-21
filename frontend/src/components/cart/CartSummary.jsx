@@ -44,10 +44,14 @@ export default function CartSummary({ cart }) {
           during checkout.
         </p>
 
-        <div className="alert alert-light border small">
-          Checkout functionality will be available in the
-          next development phase.
-        </div>
+        {cart.checkout_eligible && (
+          <Link
+            to="/customer/checkout"
+            className="btn btn-primary w-100 mb-2"
+          >
+            Proceed to Checkout
+          </Link>
+        )}
 
         <Link
           to="/products"

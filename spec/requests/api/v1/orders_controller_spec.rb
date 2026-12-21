@@ -356,4 +356,44 @@ RSpec.describe "Orders", type: :request do
       end
     end
   end
+
+  # ─────────────────────────────────────────────
+  # POST /api/v1/orders/:id/cancel
+  # ─────────────────────────────────────────────
+  describe "POST /api/v1/orders/:id/cancel" do
+    let(:order) { create(:order, customer: customer, order_status: :pending_payment) }
+
+    context "when unauthenticated" do
+      it "returns 401" do
+        post "/api/v1/orders/#{order.id}/cancel"
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context "when authenticated as the owner" do
+      before { login_as_user(customer) }
+
+      it "cancels the order and returns 200" do
+        post "/api/v1/orders/#{order.id}/cancel"
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body["order"]["order_status"]).to eq("cancelled")
+      end
+
+      it "returns 403 when order cannot be cancelled" do
+        order.update!(order_status: :delivered)
+        post "/api/v1/orders/#{order.id}/cancel"
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+
+    context "when different customer" do
+      before { login_as_user(other_customer) }
+
+      it "returns 403" do
+        post "/api/v1/orders/#{order.id}/cancel"
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+  end
 end
