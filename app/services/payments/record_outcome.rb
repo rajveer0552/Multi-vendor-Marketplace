@@ -86,7 +86,8 @@ module Payments
     def transition_order!
       order = @payment.order
 
-      if @outcome == "succeeded"
+      case @outcome
+      when "succeeded"
         order.update!(payment_status: :payment_succeeded)
         Orders::Transition.call(
           order: order,
@@ -96,6 +97,14 @@ module Payments
         )
         InventoryReservations::Consume.call(
           order_items: order.order_items.includes(:inventory_reservation)
+        )
+      when "cancelled"
+        order.update!(payment_status: :payment_failed)
+        Orders::Transition.call(
+          order: order,
+          to_status: "cancelled",
+          event: "payment_cancelled",
+          note: "Payment cancelled"
         )
       else
         order.update!(payment_status: :payment_failed)

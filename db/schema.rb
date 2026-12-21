@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_21_075212) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_21_081840) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -276,6 +276,20 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_075212) do
     t.check_constraint "currency::text = 'INR'::text", name: "products_valid_currency"
     t.check_constraint "price > 0::numeric", name: "products_positive_price"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2])", name: "products_valid_status"
+  end
+
+  create_table "stripe_events", force: :cascade do |t|
+    t.string "stripe_event_id", limit: 100, null: false
+    t.string "event_type", limit: 100, null: false
+    t.integer "status", default: 0, null: false
+    t.jsonb "payload", default: {}
+    t.text "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_type"], name: "index_stripe_events_on_event_type"
+    t.index ["status"], name: "index_stripe_events_on_status"
+    t.index ["stripe_event_id"], name: "index_stripe_events_on_stripe_event_id", unique: true
+    t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3])", name: "stripe_events_valid_status"
   end
 
   create_table "users", force: :cascade do |t|

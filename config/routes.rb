@@ -42,6 +42,10 @@ Rails.application.routes.draw do
 
       get "payments/config", to: "payments#config"
 
+      namespace :webhooks do
+        post "stripe", to: "stripe#create"
+      end
+
       resources :vendor_orders, only: %i[index show] do
         member do
           patch :advance
