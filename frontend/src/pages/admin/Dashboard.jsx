@@ -33,6 +33,8 @@ const features = [
   {
     title: 'Order Management',
     description: 'Monitor marketplace orders.',
+    path: '/admin/orders',
+    action: 'View Orders',
   },
   {
     title: 'Commission Management',

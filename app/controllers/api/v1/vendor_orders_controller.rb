@@ -6,12 +6,17 @@ module Api
       before_action :require_authenticated_user!
 
       # GET /api/v1/vendor_orders
+      # Optional: ?fulfilment_status=pending|processing|shipped|delivered|cancelled
       def index
         authorize VendorOrder, :index?
 
         vendor_orders = policy_scope(VendorOrder)
                         .includes(:order, order_items: :product)
                         .recent
+
+        if params[:fulfilment_status].present?
+          vendor_orders = vendor_orders.where(fulfilment_status: params[:fulfilment_status])
+        end
 
         render json: {
           vendor_orders: vendor_orders.map { |vo| VendorOrderSerializer.new(vo).as_json }
@@ -20,15 +25,17 @@ module Api
 
       # GET /api/v1/vendor_orders/:id
       def show
-        vendor_order = VendorOrder.includes(:order, order_items: :product).find(params[:id])
+        vendor_order = VendorOrder.includes(
+          :order,
+          order_items: :product
+        ).find(params[:id])
         authorize vendor_order, :show?
 
-        render json: { vendor_order: VendorOrderSerializer.new(vendor_order).as_json },
+        render json: { vendor_order: VendorOrderSerializer.new(vendor_order, include_customer_shipping: true).as_json },
                status: :ok
       end
 
       # PATCH /api/v1/vendor_orders/:id/advance
-      # Advances fulfilment status: processing → shipped, shipped → delivered
       def advance
         vendor_order = VendorOrder.includes(:order).find(params[:id])
         authorize vendor_order, :advance?

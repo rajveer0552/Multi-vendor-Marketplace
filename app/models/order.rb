@@ -5,6 +5,7 @@ class Order < ApplicationRecord
   has_many :order_items, dependent: :destroy
   has_many :vendor_orders, dependent: :destroy
   has_many :order_status_histories, dependent: :destroy
+  has_one :payment, dependent: :restrict_with_error
 
   enum :order_status, {
     pending_payment: 0,

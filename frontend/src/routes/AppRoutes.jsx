@@ -21,6 +21,7 @@ import Addresses from '../pages/customer/Addresses'
 import Checkout from '../pages/customer/Checkout'
 import Orders from '../pages/customer/Orders'
 import OrderDetail from '../pages/customer/OrderDetail'
+import Payment from '../pages/customer/Payment'
 
 import VendorDashboard from '../pages/vendor/Dashboard'
 import BusinessProfile from '../pages/vendor/BusinessProfile'
@@ -38,6 +39,8 @@ import AdminCategories from '../pages/admin/Categories'
 import AdminProducts from '../pages/admin/Products'
 import AdminInventory from '../pages/admin/Inventory'
 import AdminInventoryDetails from '../pages/admin/InventoryDetails'
+import AdminOrders from '../pages/admin/Orders'
+import AdminOrderDetail from '../pages/admin/OrderDetail'
 
 import Forbidden from '../pages/Forbidden'
 import NotFound from '../pages/NotFound'
@@ -133,6 +136,11 @@ export default function AppRoutes() {
               path="/customer/orders/:id"
               element={<OrderDetail />}
             />
+
+            <Route
+              path="/customer/orders/:orderId/payment"
+              element={<Payment />}
+            />
           </Route>
 
           {/* Vendor Routes */}
@@ -223,6 +231,16 @@ export default function AppRoutes() {
             <Route
               path="/admin/inventory/:id"
               element={<AdminInventoryDetails />}
+            />
+
+            <Route
+              path="/admin/orders"
+              element={<AdminOrders />}
+            />
+
+            <Route
+              path="/admin/orders/:id"
+              element={<AdminOrderDetail />}
             />
           </Route>
 

@@ -23,6 +23,8 @@ const features = [
   {
     title: 'Vendor Orders',
     description: 'Manage customer orders and fulfilment.',
+    path: '/vendor/orders',
+    action: 'Manage Orders',
   },
   {
     title: 'Sales Analytics',

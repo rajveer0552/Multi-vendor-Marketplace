@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_21_072021) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_21_075212) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -213,6 +213,46 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_072021) do
     t.check_constraint "subtotal >= 0::numeric AND shipping_amount >= 0::numeric AND tax_amount >= 0::numeric AND discount_amount >= 0::numeric AND total_amount >= 0::numeric", name: "orders_non_negative_amounts"
   end
 
+  create_table "payment_attempts", force: :cascade do |t|
+    t.bigint "payment_id", null: false
+    t.string "provider_reference", limit: 100
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "currency", limit: 3, default: "INR", null: false
+    t.integer "status", default: 0, null: false
+    t.string "failure_code", limit: 100
+    t.string "failure_message", limit: 500
+    t.jsonb "provider_metadata", default: {}
+    t.datetime "attempted_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["payment_id"], name: "index_payment_attempts_on_payment_id"
+    t.index ["status"], name: "index_payment_attempts_on_status"
+    t.check_constraint "amount > 0::numeric", name: "payment_attempts_positive_amount"
+    t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3, 4])", name: "payment_attempts_valid_status"
+  end
+
+  create_table "payments", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.string "provider_reference", limit: 100
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "currency", limit: 3, default: "INR", null: false
+    t.integer "status", default: 0, null: false
+    t.string "provider", limit: 50, default: "stripe", null: false
+    t.string "idempotency_key", limit: 64
+    t.jsonb "provider_metadata", default: {}
+    t.datetime "succeeded_at"
+    t.datetime "failed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["idempotency_key"], name: "index_payments_on_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
+    t.index ["order_id"], name: "index_payments_on_order_id", unique: true
+    t.index ["provider_reference"], name: "index_payments_on_provider_reference", unique: true, where: "(provider_reference IS NOT NULL)"
+    t.index ["status"], name: "index_payments_on_status"
+    t.check_constraint "amount > 0::numeric", name: "payments_positive_amount"
+    t.check_constraint "currency::text = 'INR'::text", name: "payments_valid_currency"
+    t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3, 4])", name: "payments_valid_status"
+  end
+
   create_table "products", force: :cascade do |t|
     t.bigint "vendor_profile_id", null: false
     t.bigint "category_id", null: false
@@ -322,6 +362,8 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_072021) do
   add_foreign_key "order_status_histories", "orders"
   add_foreign_key "order_status_histories", "users", column: "actor_id"
   add_foreign_key "orders", "users", column: "customer_id"
+  add_foreign_key "payment_attempts", "payments"
+  add_foreign_key "payments", "orders"
   add_foreign_key "products", "categories"
   add_foreign_key "products", "vendor_profiles"
   add_foreign_key "vendor_orders", "orders"

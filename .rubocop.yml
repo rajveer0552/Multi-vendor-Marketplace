@@ -37,6 +37,9 @@ RSpec/MultipleMemoizedHelpers:
 Metrics/MethodLength:
   Max: 60
 
+Metrics/ParameterLists:
+  Max: 7
+
 Metrics/AbcSize:
   Max: 50
 

@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
 class VendorOrderSerializer
-  def initialize(vendor_order)
+  def initialize(vendor_order, include_customer_shipping: false)
     @vo = vendor_order
+    @include_customer_shipping = include_customer_shipping
   end
 
   def as_json(*)
-    {
+    data = {
       id: @vo.id,
       order_id: @vo.order_id,
       order_number: @vo.order.order_number,
@@ -24,5 +25,11 @@ class VendorOrderSerializer
       created_at: @vo.created_at,
       items: @vo.order_items.map { |i| OrderItemSerializer.new(i).as_json }
     }
+
+    # Only expose the shipping address when the vendor needs to fulfil the order.
+    # Billing address and customer personal details beyond delivery are not exposed.
+    data[:shipping_address] = @vo.order.shipping_address if @include_customer_shipping
+
+    data
   end
 end
