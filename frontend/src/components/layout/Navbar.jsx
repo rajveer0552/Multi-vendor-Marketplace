@@ -95,6 +95,11 @@ export default function Navbar() {
                     'Become a Vendor',
                   )}
 
+                  {navigationLink(
+                    '/customer/addresses',
+                    'My Addresses',
+                  )}
+
                   <li className="nav-item">
                     <CartLink onClick={closeMenu} />
                   </li>

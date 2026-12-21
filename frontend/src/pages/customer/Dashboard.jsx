@@ -16,6 +16,14 @@ const features = [
   {
     title: 'Shopping Cart',
     description: 'Manage products before checkout.',
+    path: '/customer/cart',
+    action: 'View Cart',
+  },
+  {
+    title: 'My Addresses',
+    description: 'Manage your saved delivery and billing addresses.',
+    path: '/customer/addresses',
+    action: 'Manage Addresses',
   },
   {
     title: 'My Orders',
