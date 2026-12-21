@@ -300,6 +300,7 @@ GEM
       sprockets (>= 3.0.0)
     stimulus-rails (1.3.4)
       railties (>= 6.0.0)
+    stripe (12.6.1)
     thor (1.5.0)
     timeout (0.6.1)
     tsort (0.2.0)
@@ -349,6 +350,7 @@ DEPENDENCIES
   simplecov (~> 0.22)
   sprockets-rails
   stimulus-rails
+  stripe (~> 12.0)
   turbo-rails
   tzinfo-data
   web-console
@@ -456,6 +458,7 @@ CHECKSUMS
   sprockets (4.4.1) sha256=fbd665edad0916de5c7abefef0fc616866a60c5e48ce2846f39ac3fc5df9e184
   sprockets-rails (3.5.2) sha256=a9e88e6ce9f8c912d349aa5401509165ec42326baf9e942a85de4b76dbc4119e
   stimulus-rails (1.3.4) sha256=765676ffa1f33af64ce026d26b48e8ffb2e0b94e0f50e9119e11d6107d67cb06
+  stripe (12.6.1) sha256=b9860518cbb4a149b207516c32e8f3fbbac27a076fd3652849945700e82082d6
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
   timeout (0.6.1) sha256=78f57368a7e7bbadec56971f78a3f5ecbcfb59b7fcbb0a3ed6ddc08a5094accb
   tsort (0.2.0) sha256=9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f

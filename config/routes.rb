@@ -40,6 +40,8 @@ Rails.application.routes.draw do
         resource :payment, only: %i[create show], controller: "payments"
       end
 
+      get "payments/config", to: "payments#config"
+
       resources :vendor_orders, only: %i[index show] do
         member do
           patch :advance
