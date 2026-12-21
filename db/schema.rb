@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_12_21_060926) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_21_063009) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -127,6 +127,59 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_060926) do
     t.check_constraint "quantity_before >= 0 AND quantity_after >= 0", name: "inventory_movements_non_negative_stock"
   end
 
+  create_table "order_items", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.bigint "product_id"
+    t.bigint "vendor_profile_id"
+    t.string "product_name", limit: 150, null: false
+    t.string "sku", limit: 50, null: false
+    t.decimal "unit_price", precision: 12, scale: 2, null: false
+    t.string "currency", limit: 3, default: "INR", null: false
+    t.integer "quantity", null: false
+    t.decimal "line_total", precision: 12, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["order_id", "product_id"], name: "index_order_items_on_order_id_and_product_id"
+    t.index ["order_id"], name: "index_order_items_on_order_id"
+    t.index ["product_id"], name: "index_order_items_on_product_id"
+    t.index ["vendor_profile_id"], name: "index_order_items_on_vendor_profile_id"
+    t.index ["vendor_profile_id"], name: "index_order_items_on_vendor_profile_id_coverage"
+    t.check_constraint "currency::text = 'INR'::text", name: "order_items_valid_currency"
+    t.check_constraint "line_total > 0::numeric", name: "order_items_positive_line_total"
+    t.check_constraint "quantity > 0", name: "order_items_positive_quantity"
+    t.check_constraint "unit_price > 0::numeric", name: "order_items_positive_unit_price"
+  end
+
+  create_table "orders", force: :cascade do |t|
+    t.bigint "customer_id", null: false
+    t.string "order_number", limit: 32, null: false
+    t.string "currency", limit: 3, default: "INR", null: false
+    t.decimal "subtotal", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "shipping_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "tax_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "discount_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "total_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.integer "order_status", default: 0, null: false
+    t.integer "payment_status", default: 0, null: false
+    t.jsonb "shipping_address", default: {}, null: false
+    t.jsonb "billing_address", default: {}, null: false
+    t.string "idempotency_key", limit: 64
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id", "created_at"], name: "index_orders_on_customer_id_and_created_at"
+    t.index ["customer_id", "order_status"], name: "index_orders_on_customer_id_and_order_status"
+    t.index ["customer_id"], name: "index_orders_on_customer_id"
+    t.index ["idempotency_key"], name: "index_orders_on_idempotency_key", unique: true, where: "(idempotency_key IS NOT NULL)"
+    t.index ["order_number"], name: "index_orders_on_order_number", unique: true
+    t.index ["order_status"], name: "index_orders_on_order_status"
+    t.index ["payment_status"], name: "index_orders_on_payment_status"
+    t.check_constraint "currency::text = 'INR'::text", name: "orders_valid_currency"
+    t.check_constraint "order_status = ANY (ARRAY[0, 1, 2, 3, 4, 5, 6, 7])", name: "orders_valid_order_status"
+    t.check_constraint "payment_status = ANY (ARRAY[0, 1, 2, 3, 4, 5])", name: "orders_valid_payment_status"
+    t.check_constraint "subtotal >= 0::numeric AND shipping_amount >= 0::numeric AND tax_amount >= 0::numeric AND discount_amount >= 0::numeric AND total_amount >= 0::numeric", name: "orders_non_negative_amounts"
+  end
+
   create_table "products", force: :cascade do |t|
     t.bigint "vendor_profile_id", null: false
     t.bigint "category_id", null: false
@@ -203,6 +256,10 @@ ActiveRecord::Schema[7.1].define(version: 2026_12_21_060926) do
   add_foreign_key "inventories", "products"
   add_foreign_key "inventory_movements", "inventories"
   add_foreign_key "inventory_movements", "users", column: "performed_by_id"
+  add_foreign_key "order_items", "orders"
+  add_foreign_key "order_items", "products"
+  add_foreign_key "order_items", "vendor_profiles"
+  add_foreign_key "orders", "users", column: "customer_id"
   add_foreign_key "products", "categories"
   add_foreign_key "products", "vendor_profiles"
   add_foreign_key "vendor_profiles", "users"

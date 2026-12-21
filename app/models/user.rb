@@ -12,6 +12,7 @@ class User < ApplicationRecord
 
   has_one :cart, dependent: :destroy
   has_many :addresses, dependent: :destroy
+  has_many :orders, foreign_key: :customer_id, inverse_of: :customer, dependent: :restrict_with_error
   has_one :vendor_profile,
           dependent: :restrict_with_error,
           inverse_of: :user

@@ -1,0 +1,28 @@
+# frozen_string_literal: true
+
+class OrderSerializer
+  def initialize(order)
+    @order = order
+  end
+
+  def as_json(*)
+    {
+      id: @order.id,
+      order_number: @order.order_number,
+      currency: @order.currency,
+      subtotal: @order.subtotal.to_s("F"),
+      shipping_amount: @order.shipping_amount.to_s("F"),
+      tax_amount: @order.tax_amount.to_s("F"),
+      discount_amount: @order.discount_amount.to_s("F"),
+      total_amount: @order.total_amount.to_s("F"),
+      order_status: @order.order_status,
+      payment_status: @order.payment_status,
+      shipping_address: @order.shipping_address,
+      billing_address: @order.billing_address,
+      expires_at: @order.expires_at,
+      created_at: @order.created_at,
+      updated_at: @order.updated_at,
+      items: @order.order_items.map { |i| OrderItemSerializer.new(i).as_json }
+    }
+  end
+end
