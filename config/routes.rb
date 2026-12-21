@@ -37,6 +37,7 @@ Rails.application.routes.draw do
         member do
           post :cancel
         end
+        resource :payment, only: %i[create show], controller: "payments"
       end
 
       resources :vendor_orders, only: %i[index show] do
@@ -80,7 +81,12 @@ Rails.application.routes.draw do
       namespace :admin do
         resources :categories, only: %i[create update]
 
-        resources :orders, only: %i[index show]
+        resources :orders, only: %i[index show] do
+          member do
+            patch :transition
+            patch :update_payment_status
+          end
+        end
 
         resources :products, only: [] do
           patch :deactivate, on: :member

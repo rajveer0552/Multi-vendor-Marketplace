@@ -156,6 +156,11 @@ export default function Navbar() {
                     '/admin/inventory',
                     'Inventory',
                   )}
+
+                  {navigationLink(
+                    '/admin/orders',
+                    'Orders',
+                  )}
                 </>
               )}
 

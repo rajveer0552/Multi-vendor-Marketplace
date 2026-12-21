@@ -81,6 +81,15 @@ export default function OrderDetail() {
         </div>
         <div className="d-flex gap-2 align-items-center">
           <OrderStatusBadge status={order.order_status} />
+          {order.order_status === 'pending_payment' && (
+            <button
+              type="button"
+              className="btn btn-sm btn-success"
+              onClick={() => navigate(`/customer/orders/${order.id}/payment`)}
+            >
+              Pay Now
+            </button>
+          )}
           {isCancellable && !confirmCancel && (
             <button
               type="button"

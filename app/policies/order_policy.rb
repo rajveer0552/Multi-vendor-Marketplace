@@ -17,6 +17,14 @@ class OrderPolicy < ApplicationPolicy
     customer?
   end
 
+  def create_payment?
+    owns_order?
+  end
+
+  def show_payment?
+    owns_order?
+  end
+
   def cancel?
     return false unless owns_order?
 
@@ -29,6 +37,14 @@ class OrderPolicy < ApplicationPolicy
   end
 
   def admin_show?
+    user&.admin?
+  end
+
+  def admin_transition?
+    user&.admin?
+  end
+
+  def admin_update_payment_status?
     user&.admin?
   end
 
