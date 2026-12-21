@@ -30,7 +30,7 @@ Rails.application.routes.draw do
         end
       end
 
-      resources :orders, only: %i[index show] do
+      resources :orders, only: %i[index show create] do
         collection do
           post :checkout_preview
         end
