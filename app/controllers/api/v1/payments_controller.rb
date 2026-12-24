@@ -3,12 +3,11 @@
 module Api
   module V1
     class PaymentsController < BaseController
-      before_action :require_authenticated_user!, except: :config
+      before_action :require_authenticated_user!, except: :stripe_config
 
       # GET /api/v1/payments/config
       # Returns the Stripe publishable key for the frontend.
-      # Publishable key is safe to expose — it only allows client-side operations.
-      def config
+      def stripe_config
         render json: {
           publishable_key: StripeConfig.publishable_key,
           provider: "stripe"
@@ -28,7 +27,6 @@ module Api
       end
 
       # POST /api/v1/orders/:order_id/payment
-      # Creates a Stripe PaymentIntent and returns the client_secret.
       def create
         order = Order.find(params[:order_id])
         authorize order, :create_payment?

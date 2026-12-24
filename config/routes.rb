@@ -40,7 +40,7 @@ Rails.application.routes.draw do
         resource :payment, only: %i[create show], controller: "payments"
       end
 
-      get "payments/config", to: "payments#config"
+      get "payments/config", to: "payments#stripe_config"
 
       namespace :webhooks do
         post "stripe", to: "stripe#create"
